@@ -38,7 +38,7 @@ loadEnvironmentFile(resolve(process.cwd(), ".env"));
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const publicDir = resolve(root, "public");
-const port = Number(process.env.PORT ?? process.argv[2] ?? 3000);
+const port = Number(process.argv[2] ?? process.env.PORT ?? 3000);
 const host = process.env.HOST ?? "127.0.0.1";
 const maxConcurrentAnalyses = Math.max(1, Number(process.env.MAX_CONCURRENT_ANALYSES ?? 2));
 const analysisRateLimit = Math.max(1, Number(process.env.ANALYSIS_RATE_LIMIT_PER_MINUTE ?? 5));
