@@ -4,7 +4,7 @@ Evolvo is a local-first Maven dependency intelligence application. It resolves a
 
 ## Project ownership
 
-Evolvo is conceived and led by **Aditya** and **Yamini**, who are the concept and project owners.
+Evolvo is created and led by **Aditya** and **Yamini**, who are the concept and project owners.
 
 The public [About Evolvo](public/about.html) page explains the product idea, capabilities, audiences, integration options, and current automation boundaries.
 

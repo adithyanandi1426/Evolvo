@@ -384,6 +384,96 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Validate visible owner names",
+			"type": "shell",
+			"command": "node --check public/app.js; if ($?) { npm test }; if ($?) { $env:HOST='127.0.0.1'; $process = Start-Process -FilePath 'node' -ArgumentList 'server.mjs','3019' -PassThru; try { Start-Sleep -Seconds 2; $html = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3019/').Content; if ($html -notmatch 'Created by Aditya and Yamini') { throw 'Owner names not visible in served UI' }; Write-Output 'Owner names verified in served UI' } finally { Stop-Process -Id $process.Id -Force } }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Serve Evolvo UI for owner check",
+			"type": "shell",
+			"command": "node server.mjs 3019",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Serve Evolvo UI ownership check",
+			"type": "shell",
+			"command": "node server.mjs 3019",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check served owner names",
+			"type": "shell",
+			"command": "$html = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3019/').Content; if ($html -notmatch 'Created by Aditya and Yamini') { throw 'Owner names not visible in served UI' }; Write-Output 'Owner names verified in served UI'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Stop Evolvo owner check server",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3019 -State Listen -ErrorAction Stop; Stop-Process -Id $connection.OwningProcess -Force",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync visible owner names to GitHub",
+			"type": "shell",
+			"command": "Copy-Item C:\\Users\\adity\\projects\\public\\index.html C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\index.html; Copy-Item C:\\Users\\adity\\projects\\public\\styles.css C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\styles.css; Copy-Item C:\\Users\\adity\\projects\\server.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\server.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add public/index.html public/styles.css server.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Show Evolvo owner names in main UI' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Inspect Evolvo port 3000 process",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue; if ($connection) { Get-Process -Id $connection.OwningProcess | Select-Object Id,Path,StartTime }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify current Evolvo UI owner names",
+			"type": "shell",
+			"command": "$html = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/').Content; if ($html -notmatch 'Created by Aditya and Yamini') { throw 'Owner names not visible at port 3000' }; Write-Output 'Current Evolvo UI shows Aditya and Yamini'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate Evolvo wording update",
+			"type": "shell",
+			"command": "npm test",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Sync Evolvo wording to GitHub",
+			"type": "shell",
+			"command": "Copy-Item C:\\Users\\adity\\projects\\public\\about.html C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\about.html; Copy-Item C:\\Users\\adity\\projects\\README.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\README.md; Copy-Item C:\\Users\\adity\\projects\\OWNERS.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\OWNERS.md; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add public/about.html README.md OWNERS.md; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Improve Evolvo ownership wording' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }
