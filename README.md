@@ -2,6 +2,12 @@
 
 Evolvo is a local-first Maven dependency intelligence application. It resolves a public project's Maven dependency tree, checks resolved versions against OSV, and enriches artifacts with dated Maven Central release history, version classification, maintenance evidence, Maven POM relocations, and separately sourced catalog relationships.
 
+## Project ownership
+
+Evolvo is conceived and led by **Aditya** and **Yamini**, who are the concept and project owners.
+
+The public [About Evolvo](public/about.html) page explains the product idea, capabilities, audiences, integration options, and current automation boundaries.
+
 ## Requirements
 
 - Node.js 20 or newer

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Learn about Evolvo, a CVE-first Maven dependency intelligence and migration planning application.">
+    <title>About Evolvo — Maven Dependency Intelligence</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Evolvo home"><span class="brand-mark">E</span> Evolvo</a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="/">Home</a>
+        <a href="/#capabilities">Capabilities</a>
+        <a href="/#use-evolvo">Ways to use it</a>
+        <a href="/#analyze">Analyze a POM</a>
+      </nav>
+    </header>
+    <main>
+      <section class="reading-hero">
+        <div class="eyebrow"><span class="pulse"></span> ABOUT EVOLVO</div>
+        <h1>Dependency intelligence,<br><span>built around evidence.</span></h1>
+        <p>Evolvo helps engineering teams understand Maven dependencies, prioritize CVEs, and prepare controlled migration plans without pretending that vulnerability or API evidence is a complete compatibility guarantee.</p>
+      </section>
+
+      <article class="reading-page">
+        <section>
+          <div class="section-kicker">THE IDEA</div>
+          <h2>Make dependency risk understandable before it becomes migration work</h2>
+          <p>Modern Java applications often contain many transitive dependencies. A developer may see only a few direct entries in a POM while Maven resolves a much larger graph. Evolvo makes that effective graph visible, then connects it to advisory, release, maintenance, and relocation evidence.</p>
+          <p>The goal is not to produce an automatic “fix” claim. The goal is to give leadership, technical stewards, security teams, and developers a shared, reviewable evidence base for deciding what to upgrade and how carefully to validate it.</p>
+        </section>
+
+        <section>
+          <div class="section-kicker">WHAT EVOLVO DOES</div>
+          <h2>A clear path from repository URL to migration evidence</h2>
+          <div class="reading-steps">
+            <article><span>01</span><h3>Resolve</h3><p>Analyze a public or authenticated GitHub repository, discover Maven modules, and let Maven resolve direct and transitive dependencies.</p></article>
+            <article><span>02</span><h3>Identify</h3><p>Match resolved coordinates to OSV advisories and enrich them with CVE aliases, severity, fixed versions, and advisory references.</p></article>
+            <article><span>03</span><h3>Prioritize</h3><p>Rank CVEs, connect them to dependency paths and affected modules, and distinguish verified upgrade targets from manual review.</p></article>
+            <article><span>04</span><h3>Prepare</h3><p>Generate a machine-readable migration plan with explicit API-diff, OpenRewrite, AI-fallback, validation, and approval stages.</p></article>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-kicker">WHO IT IS FOR</div>
+          <h2>One source of evidence, several useful decisions</h2>
+          <div class="reading-audience">
+            <article><h3>Leadership and portfolio owners</h3><p>Understand exposure across repositories, prioritize upgrade work, and retain an audit-ready evidence trail.</p></article>
+            <article><h3>Technical stewards and architects</h3><p>Review effective dependency paths, relocation evidence, maintenance signals, and the boundaries of compatibility claims.</p></article>
+            <article><h3>Developers and DevSecOps teams</h3><p>Find vulnerable dependencies, obtain verified candidate targets, and integrate structured plans into CI or existing engineering platforms.</p></article>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-kicker">WAYS TO USE EVOLVO</div>
+          <h2>Use the experience that fits the team</h2>
+          <ul class="reading-list">
+            <li><strong>Web UI:</strong> explore a repository, filter dependencies, inspect evidence, ask grounded questions, and download JSON.</li>
+            <li><strong>CLI:</strong> generate the same migration plan in a workstation or CI pipeline.</li>
+            <li><strong>GitHub Actions:</strong> run manually or on a schedule and upload plans as workflow artifacts.</li>
+            <li><strong>API/platform integration:</strong> use analysis and report-aware endpoints in an internal portal, dashboard, or governance system.</li>
+            <li><strong>Docker or native install:</strong> run Evolvo with Docker Compose or directly with Node.js and Maven.</li>
+          </ul>
+        </section>
+
+        <section class="owner-section">
+          <div class="section-kicker">PROJECT OWNERS</div>
+          <h2>Conceived and led by Aditya and Yamini</h2>
+          <p>Evolvo is an idea and project by <strong>Aditya</strong> and <strong>Yamini</strong>. They are the concept and project owners, guiding the product’s evidence-first approach to dependency intelligence and controlled migration planning.</p>
+          <div class="owner-cards">
+            <article><span>A</span><div><strong>Aditya</strong><small>Concept and project owner</small></div></article>
+            <article><span>Y</span><div><strong>Yamini</strong><small>Concept and project owner</small></div></article>
+          </div>
+        </section>
+
+        <section class="reading-boundary">
+          <div class="section-kicker">CURRENT PRODUCT BOUNDARY</div>
+          <h2>Evidence today; controlled automation as integrations mature</h2>
+          <p>Evolvo already provides repository scanning, CVE-first triage, dependency evidence, and machine-readable migration planning. API comparison, OpenRewrite discovery and recipes, AI-assisted corrections, and PR creation are explicit workflow stages that require their corresponding integrations.</p>
+          <p>Only analyze repositories you trust because Maven plugins and extensions can execute during dependency resolution.</p>
+        </section>
+      </article>
+    </main>
+    <footer><span>Evolvo · Concept and project owners: Aditya and Yamini</span><span><a href="/">Home</a> · <a href="/#analyze">Analyze a repository</a></span></footer>
+  </body>
+</html>

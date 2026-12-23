@@ -249,6 +249,141 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "test"
+		},
+		{
+			"label": "Clone Evolvo GitHub repository",
+			"type": "shell",
+			"command": "git clone --depth 1 https://github.com/adithyanandi1426/projects.git C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check GitHub repository status",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github status --short; gh auth status",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Inspect Evolvo GitHub clone",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github branch --show-current; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github status --short",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync Evolvo ownership files",
+			"type": "shell",
+			"command": "Copy-Item C:\\Users\\adity\\projects\\public\\about.html C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\about.html; Copy-Item C:\\Users\\adity\\projects\\public\\index.html C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\index.html; Copy-Item C:\\Users\\adity\\projects\\public\\styles.css C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\styles.css; Copy-Item C:\\Users\\adity\\projects\\server.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\server.mjs; Copy-Item C:\\Users\\adity\\projects\\README.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\README.md; Copy-Item C:\\Users\\adity\\projects\\package.json C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\package.json; Copy-Item C:\\Users\\adity\\projects\\package-lock.json C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\package-lock.json; Copy-Item C:\\Users\\adity\\projects\\OWNERS.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\OWNERS.md; Copy-Item C:\\Users\\adity\\projects\\.github\\CODEOWNERS C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\.github\\CODEOWNERS",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Review Evolvo GitHub diff",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github diff --stat; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github diff -- README.md .github/CODEOWNERS OWNERS.md public/about.html public/index.html server.mjs package.json",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check Evolvo GitHub status",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github status --short",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate GitHub ownership update",
+			"type": "shell",
+			"command": "node --check C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\server.mjs; if ($?) { npm --prefix C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Evolvo About route",
+			"type": "shell",
+			"command": "$env:HOST='127.0.0.1'; $process = Start-Process -FilePath 'node' -ArgumentList 'server.mjs','3018' -WorkingDirectory 'C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github' -PassThru; try { Start-Sleep -Seconds 2; (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3018/about').StatusCode } finally { Stop-Process -Id $process.Id -Force }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Commit Evolvo ownership update",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github config user.name \"Aditya\"; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github config user.email \"adithyanandi1426@users.noreply.github.com\"; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add README.md package.json package-lock.json server.mjs public/index.html public/styles.css public/about.html OWNERS.md .github/CODEOWNERS; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m \"Add Evolvo ownership and product reading page\" -m \"Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Commit Evolvo ownership changes",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Add Evolvo ownership and product reading page' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Stage and commit Evolvo ownership",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add README.md package.json package-lock.json server.mjs public/index.html public/styles.css public/about.html OWNERS.md .github/CODEOWNERS; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Add Evolvo ownership and product reading page' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Push Evolvo ownership update",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate Evolvo project rename",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check public/app.js }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Rename Evolvo GitHub repository",
+			"type": "shell",
+			"command": "$inputText = \"protocol=https`nhost=github.com`n`n\"; $credential = $inputText | git credential fill; if ($LASTEXITCODE -ne 0) { throw 'GitHub credential unavailable' }; $password = ($credential | Where-Object { $_ -like 'password=*' }).Substring(9); $body = @{ name = 'Evolvo'; description = 'Evolvo — CVE-first Maven dependency intelligence and migration planning' } | ConvertTo-Json; $headers = @{ Authorization = \"Bearer $password\"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }; $response = Invoke-RestMethod -Method Patch -Uri 'https://api.github.com/repos/adithyanandi1426/projects' -Headers $headers -ContentType 'application/json' -Body $body; Write-Output \"GitHub repository renamed to $($response.name)\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check GitHub credential access",
+			"type": "shell",
+			"command": "Write-Output 'protocol=https' 'host=github.com' '' | git credential fill; if ($LASTEXITCODE -ne 0) { throw 'GitHub credential unavailable' }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }
