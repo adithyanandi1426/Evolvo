@@ -1,6 +1,6 @@
 # Evolvo project ownership
 
-Evolvo is conceived and led by:
+Evolvo is created and led by:
 
 - **Aditya** — concept and project owner
 - **Yamini** — concept and project owner
