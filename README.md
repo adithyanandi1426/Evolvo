@@ -137,3 +137,23 @@ npm run migration -- --pom-url "https://github.com/CloudSlang/cs-actions/blob/ma
 The plan contains one record per verified upgrade, dependency paths, affected modules, CVE aliases, API-diff tool commands, OpenRewrite discovery scope, bounded AI fallback settings, validation commands, and pull-request requirements. API diffs and affected-code discovery are intentionally marked pending until their tools run; the plan does not claim that an API diff or behavior-preserving migration has been completed.
 
 The `Evolvo migration plan` GitHub Actions workflow supports manual runs and a weekly schedule. Set the repository variable `EVOLVO_POM_URL` for scheduled runs, or provide the POM URL as a manual input.
+
+## Detailed developer report
+
+After an analysis completes, the **Detailed developer report** panel creates a share-ready report for developers, security teams, and technical stewards.
+
+The report includes:
+
+- Executive summary and overall risk.
+- Dependency and CVE counts.
+- CVE severity, affected dependency, target version, affected modules, dependency paths, and advisory evidence.
+- Verified upgrade targets and human-review requirements.
+- API comparison, OpenRewrite, deterministic-change, AI-fallback, validation, and PR workflow status.
+- Methodology, evidence limitations, metadata warnings, and recommended next actions.
+
+The UI can:
+
+- Open a print-ready report and save it as PDF.
+- Download a Markdown report for tickets, review documents, or pull requests.
+- Download a structured JSON report for dashboards and automation.
+- Copy the executive summary to the clipboard.

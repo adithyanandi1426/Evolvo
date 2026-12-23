@@ -474,6 +474,87 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Validate detailed report feature",
+			"type": "shell",
+			"command": "node --check public/app.js; if ($?) { node --check public/report.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Revalidate detailed report feature",
+			"type": "shell",
+			"command": "node --check public/app.js; if ($?) { node --check public/report.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Serve detailed report UI",
+			"type": "shell",
+			"command": "node server.mjs 3020",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check detailed report assets",
+			"type": "shell",
+			"command": "$app = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3020/app.js').Content; $report = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3020/report.mjs').Content; if ($app -notmatch 'open-detailed-report') { throw 'Report UI control missing' }; if ($report -notmatch 'detailedReportHtml') { throw 'Report generator missing' }; Write-Output 'Detailed report assets verified'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Stop detailed report UI server",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3020 -State Listen -ErrorAction Stop; Stop-Process -Id $connection.OwningProcess -Force",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync detailed report to GitHub",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github pull --ff-only origin main; Copy-Item C:\\Users\\adity\\projects\\public\\app.js C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\app.js; Copy-Item C:\\Users\\adity\\projects\\public\\report.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\report.mjs; Copy-Item C:\\Users\\adity\\projects\\public\\index.html C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\index.html; Copy-Item C:\\Users\\adity\\projects\\public\\styles.css C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\styles.css; Copy-Item C:\\Users\\adity\\projects\\server.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\server.mjs; Copy-Item C:\\Users\\adity\\projects\\README.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\README.md; Copy-Item C:\\Users\\adity\\projects\\test\\report.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\report.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add public/app.js public/report.mjs public/index.html public/styles.css server.mjs README.md test/report.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Add detailed shareable developer report' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart Evolvo UI server",
+			"type": "shell",
+			"command": "Stop-Process -Id 24496 -Force; node server.mjs",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Inspect current Evolvo server",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction Stop; Get-Process -Id $connection.OwningProcess | Select-Object Id,Path,StartTime",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart current Evolvo UI server",
+			"type": "shell",
+			"command": "Stop-Process -Id 19084 -Force; node server.mjs",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }

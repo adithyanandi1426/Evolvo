@@ -905,10 +905,10 @@ const server = createServer(async (request, response) => {
   }
 
   const asset = pathname === "/" ? "index.html" : pathname === "/about" ? "about.html" : pathname.slice(1);
-  if (request.method === "GET" && ["index.html", "about.html", "app.js", "styles.css"].includes(asset)) {
+  if (request.method === "GET" && ["index.html", "about.html", "app.js", "report.mjs", "styles.css"].includes(asset)) {
     try {
       const content = await readFile(join(publicDir, asset));
-      const contentType = asset.endsWith(".html") ? "text/html; charset=utf-8" : asset.endsWith(".js") ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8";
+      const contentType = asset.endsWith(".html") ? "text/html; charset=utf-8" : asset.endsWith(".js") || asset.endsWith(".mjs") ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8";
       response.writeHead(200, { "content-type": contentType, "x-content-type-options": "nosniff" });
       response.end(content);
     } catch {
