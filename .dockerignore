@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+.copilot
+node_modules
+*.log
+.env
+.env.*
+!.env.example
+files
+test

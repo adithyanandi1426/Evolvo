@@ -1,0 +1,41 @@
+name: Evolvo migration plan
+
+on:
+  workflow_dispatch:
+    inputs:
+      pom_url:
+        description: Public GitHub URL to a Maven pom.xml
+        required: true
+        type: string
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  migration-plan:
+    runs-on: ubuntu-latest
+    env:
+      POM_URL: ${{ github.event.inputs.pom_url || vars.EVOLVO_POM_URL }}
+      TRIGGER: ${{ github.event_name == 'schedule' && 'scheduled' || 'on-demand' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - name: Generate migration plan
+        if: ${{ env.POM_URL != '' }}
+        run: npm run migration -- --pom-url "$POM_URL" --out migration-plan.json --trigger "$TRIGGER"
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.POM_URL != '' }}
+        with:
+          name: evolvo-migration-plan
+          path: migration-plan.json
+          retention-days: 30

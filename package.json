@@ -1,0 +1,16 @@
+{
+  "name": "evolvo-dependency-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "setup": "node scripts/setup.mjs",
+    "verify": "node scripts/verify-install.mjs",
+    "migration": "node cli.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

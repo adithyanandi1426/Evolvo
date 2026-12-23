@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Evolvo resolves Maven dependency trees, checks vulnerability evidence, and creates bounded migration plans for engineering teams.">
+    <title>Evolvo — Maven Dependency Intelligence</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Evolvo home"><span class="brand-mark">E</span> Evolvo</a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#use-evolvo">Ways to use it</a>
+        <a href="#audiences">Who it helps</a>
+        <a href="#analyze">Analyze a POM</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse"></span> EVIDENCE-LED MAVEN DEPENDENCY INTELLIGENCE</div>
+          <h1>Know what is in your<br><span>dependency tree.</span></h1>
+          <p>Evolvo resolves the effective Maven dependency graph, checks vulnerability evidence, explains release and maintenance signals, and prepares a bounded migration plan for engineering review.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#analyze">Analyze a GitHub repository <span aria-hidden="true">→</span></a>
+            <a class="secondary-link" href="#use-evolvo">Explore integration options</a>
+          </div>
+          <div class="hero-proof">
+            <span><strong>Direct + transitive</strong> Maven dependency resolution</span>
+            <span><strong>OSV-backed</strong> vulnerability evidence</span>
+            <span><strong>JSON-first</strong> migration records</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-label="Evolvo analysis flow">
+          <div class="visual-top"><span>LIVE ANALYSIS</span><span class="visual-dot"></span></div>
+          <div class="visual-project">
+            <span class="visual-label">GITHUB REPOSITORY OR POM</span>
+            <code>LiveOverflow/log4shell/pom.xml</code>
+          </div>
+          <div class="visual-flow">
+            <div><span>01</span><strong>Resolve</strong><small>Effective Maven tree</small></div>
+            <div><span>02</span><strong>Check</strong><small>OSV + Maven metadata</small></div>
+            <div><span>03</span><strong>Plan</strong><small>Migration evidence JSON</small></div>
+          </div>
+          <div class="visual-result">
+            <div><span>Direct</span><strong>Resolved</strong></div>
+            <div><span>Transitive</span><strong>Included</strong></div>
+            <div><span>Risk</span><strong>Evidence-led</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="value-strip" aria-label="Product value">
+        <article><strong>See the real graph</strong><span>Resolve inherited, managed, excluded, and transitive dependencies.</span></article>
+        <article><strong>Separate evidence from assumptions</strong><span>Show advisory, release, relocation, and maintenance facts distinctly.</span></article>
+        <article><strong>Prepare safer upgrades</strong><span>Produce bounded migration records with review gates.</span></article>
+      </section>
+
+      <section id="capabilities" class="landing-section">
+        <div class="section-heading">
+          <div><div class="section-kicker">WHAT EVOLVO CAN DO</div><h2>From dependency discovery to review-ready migration evidence</h2></div>
+          <p>Evolvo is designed for teams that need reliable dependency visibility before they approve or automate an upgrade.</p>
+        </div>
+        <div class="capability-grid">
+          <article><span class="feature-number">01</span><h3>Resolve the effective tree</h3><p>Download a trusted GitHub repository and let Maven resolve direct and transitive dependencies, scopes, depth, paths, and artifact types.</p></article>
+          <article><span class="feature-number">02</span><h3>CVE-first triage</h3><p>Priority-rank OSV findings by severity, link each CVE to dependency paths and affected modules, and separate verified upgrade targets from manual review.</p></article>
+          <article><span class="feature-number">03</span><h3>Understand release lifecycle</h3><p>Review dated Maven Central releases, stable versus prerelease status, latest versions, release history, and maintenance signals.</p></article>
+          <article><span class="feature-number">04</span><h3>Identify artifact relocation</h3><p>Distinguish Maven POM relocation declarations from catalog-reported relationships without claiming drop-in compatibility.</p></article>
+          <article><span class="feature-number">05</span><h3>Prepare migration records</h3><p>Generate one machine-readable record per verified upgrade with old/new versions, dependency paths, affected modules, CVEs, and risk.</p></article>
+          <article><span class="feature-number">06</span><h3>Keep review boundaries explicit</h3><p>Mark API comparison, OpenRewrite discovery, deterministic edits, AI fallback, validation, and PR creation as separate stages.</p></article>
+        </div>
+      </section>
+
+      <section id="use-evolvo" class="landing-section use-section">
+        <div class="section-heading">
+          <div><div class="section-kicker">HOW MANY WAYS CAN YOU USE IT?</div><h2>Choose the experience that fits your workflow</h2></div>
+          <p>Use Evolvo interactively, automate it in CI, or integrate its report into an existing engineering platform.</p>
+        </div>
+        <div class="usage-grid">
+          <article>
+            <div class="usage-icon">UI</div>
+            <h3>Web UI for discovery</h3>
+            <p>Paste a GitHub repository or POM URL, inspect the dependency inventory, filter results, open artifact evidence, ask grounded questions, and download JSON.</p>
+            <span>Best for: architects, stewards, developers, security reviews</span>
+          </article>
+          <article>
+            <div class="usage-icon">CLI</div>
+            <h3>CLI for automation</h3>
+            <p>Run the migration command from a workstation or CI job to produce the same structured plan used by the web application.</p>
+            <code>npm run migration -- --pom-url &lt;url&gt; --out plan.json</code>
+            <span>Best for: CI, scheduled jobs, internal scripts</span>
+          </article>
+          <article>
+            <div class="usage-icon">GH</div>
+            <h3>GitHub Actions for cadence</h3>
+            <p>Use manual dispatch or a weekly schedule, configure a POM URL repository variable, and upload the migration plan as a workflow artifact.</p>
+            <span>Best for: recurring portfolio scans and review-ready artifacts</span>
+          </article>
+          <article>
+            <div class="usage-icon">API</div>
+            <h3>API for platform integration</h3>
+            <p>Call the analyze and report-aware assistant endpoints from an internal portal, dashboard, ticketing system, or governance platform.</p>
+            <span>Best for: enterprise platforms and custom workflows</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="audiences" class="landing-section">
+        <div class="section-heading">
+          <div><div class="section-kicker">WHO BENEFITS</div><h2>One evidence layer, different outcomes for each role</h2></div>
+          <p>Evolvo gives each stakeholder the same facts while supporting different decisions.</p>
+        </div>
+        <div class="audience-grid">
+          <article><h3>Leadership &amp; portfolio owners</h3><p>Understand dependency exposure, prioritize upgrade work, and create a consistent evidence trail across repositories.</p><ul><li>Portfolio-level risk visibility</li><li>Clear major-upgrade review gates</li><li>Audit-ready machine-readable plans</li></ul></article>
+          <article><h3>Technical stewards &amp; architects</h3><p>Inspect the real effective dependency graph and separate vulnerability, maintenance, release, and relocation evidence.</p><ul><li>Direct and transitive paths</li><li>Relocation and compatibility boundaries</li><li>Evidence-based upgrade governance</li></ul></article>
+          <article><h3>Developers &amp; DevSecOps</h3><p>Find vulnerable dependencies, identify candidate fixed versions, review affected paths, and integrate reports into CI.</p><ul><li>Faster dependency investigation</li><li>CLI and GitHub Actions integration</li><li>Structured handoff for migration work</li></ul></article>
+        </div>
+      </section>
+
+      <section class="landing-section workflow-section">
+        <div class="section-heading">
+          <div><div class="section-kicker">A CONTROLLED MIGRATION FLOW</div><h2>Automate only what can be proven</h2></div>
+          <p>Evolvo deliberately separates evidence collection from code transformation and human approval.</p>
+        </div>
+        <div class="workflow-track">
+          <article><span>1</span><h3>Trigger</h3><p>Manual UI, CLI, on-demand workflow, or scheduled workflow.</p></article>
+          <article><span>2</span><h3>Resolve</h3><p>Maven builds the effective dependency tree, including transitive paths.</p></article>
+          <article><span>3</span><h3>Verify</h3><p>OSV and Maven metadata verify vulnerabilities and candidate targets.</p></article>
+          <article><span>4</span><h3>Compare</h3><p>API-diff tools can populate a manifest of possible breakage.</p></article>
+          <article><span>5</span><h3>Transform</h3><p>OpenRewrite recipes apply deterministic changes before AI fallback.</p></article>
+          <article><span>6</span><h3>Validate</h3><p>Compile and targeted tests run; unresolved failures stop for human review.</p></article>
+        </div>
+      </section>
+
+      <section id="analyze" class="analyze-section">
+        <div class="analyze-copy">
+          <div class="section-kicker">TRY EVOLVO</div>
+          <h2>Start with a trusted GitHub repository or Maven POM</h2>
+          <p>Paste a GitHub <code>blob</code> URL that points to a <code>pom.xml</code>. Evolvo downloads the repository, resolves the effective dependency tree, and prepares evidence for review.</p>
+          <div class="example-link"><span>CVE demo:</span><a href="https://github.com/LiveOverflow/log4shell/blob/main/pom.xml" target="_blank" rel="noreferrer">LiveOverflow Log4Shell POM ↗</a></div>
+        </div>
+        <form id="analyze-form" class="search-panel">
+          <label for="pom-url">GitHub repository or Maven <code>pom.xml</code> URL</label>
+          <div class="search-row">
+            <input id="pom-url" name="pomUrl" type="url" autocomplete="url" spellcheck="false" required
+              placeholder="https://github.com/owner/repo or .../blob/main/path/pom.xml">
+            <button id="analyze-button" type="submit"><span>Analyze project</span><span aria-hidden="true">→</span></button>
+          </div>
+          <div class="form-foot"><span>Analyze trusted repositories only</span><span>Dependency graph resolved by Maven</span></div>
+        </form>
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section id="results" class="results" aria-live="polite" hidden></section>
+
+      <section class="boundary-section">
+        <div>
+          <div class="section-kicker">CURRENT BOUNDARY</div>
+          <h2>Evidence today. Controlled migration tomorrow.</h2>
+        </div>
+        <div>
+          <p>Evolvo already provides dependency intelligence and machine-readable migration planning. API comparison, OpenRewrite discovery, recipe application, AI edits, and PR creation are represented as explicit workflow stages and require their corresponding tools to be connected.</p>
+          <p>Private repositories can use a server-side <code>GITHUB_TOKEN</code>. Maven plugins and extensions may execute during analysis, so only trusted projects should be analyzed.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Evolvo</span><span>Advisories from <a href="https://osv.dev/" target="_blank" rel="noreferrer">OSV</a> · Release metadata from Maven Central · Evidence links shown in each report</span></footer>
+  </body>
+</html>

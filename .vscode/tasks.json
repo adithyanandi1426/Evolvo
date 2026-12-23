@@ -1,0 +1,254 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Evolvo: run tests",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Evolvo: start server",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"server.mjs"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Evolvo catalog relocation tests",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Evolvo catalog preview",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"server.mjs",
+				"3014"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Evolvo diagnostics server",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"server.mjs",
+				"3015"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Evolvo final catalog suite",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Evolvo latest run preview",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"server.mjs",
+				"3016"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Evolvo final validation",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate Evolvo landing page",
+			"type": "shell",
+			"command": "node --check public/app.js; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate repository CVE scanner",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check public/app.js }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Scan Apache Commons Lang repository",
+			"type": "shell",
+			"command": "npm run migration -- --pom-url \"https://github.com/apache/commons-lang\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\commons-lang-plan.json\" --trigger on-demand",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Retry Commons Lang repository scan",
+			"type": "shell",
+			"command": "npm run migration -- --pom-url \"https://github.com/apache/commons-lang\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\commons-lang-plan.json\" --trigger on-demand",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Scan Commons Lang repository",
+			"type": "shell",
+			"command": "npm run migration -- --pom-url \"https://github.com/apache/commons-lang\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\commons-lang-plan.json\" --trigger on-demand",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Final Evolvo product validation",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check public/app.js }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Scan Log4Shell demo POM",
+			"type": "shell",
+			"command": "npm run migration -- --pom-url \"https://github.com/beyildirim/weaklink-labs/blob/main/labs/tier-6-advanced-emerging/6.9-case-study-log4shell/src/vulnerable-pom.xml\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\log4shell-demo-plan.json\" --trigger on-demand",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Scan LiveOverflow Log4Shell demo",
+			"type": "shell",
+			"command": "npm run migration -- --pom-url \"https://github.com/LiveOverflow/log4shell/blob/main/pom.xml\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\liveoverflow-log4shell-plan.json\" --trigger on-demand",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate CVE detail enrichment",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Regenerate Log4Shell demo plan",
+			"type": "shell",
+			"command": "npm run migration -- --pom-url \"https://github.com/LiveOverflow/log4shell/blob/main/pom.xml\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\liveoverflow-log4shell-plan.json\" --trigger on-demand",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate demo UI and tests",
+			"type": "shell",
+			"command": "node --check public/app.js; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Generate package lock",
+			"type": "shell",
+			"command": "npm install --package-lock-only --ignore-scripts",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate public release setup",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { npm test }; if ($?) { docker compose config }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate Docker Compose setup",
+			"type": "shell",
+			"command": "Copy-Item .env.example .env; docker compose config; if ($?) { docker version }; Remove-Item .env",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify Evolvo health endpoint",
+			"type": "shell",
+			"command": "$env:HOST='127.0.0.1'; $process = Start-Process -FilePath 'node' -ArgumentList 'server.mjs','3017' -PassThru; try { Start-Sleep -Seconds 2; (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3017/health').Content } finally { Stop-Process -Id $process.Id -Force }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run native Evolvo setup",
+			"type": "shell",
+			"command": "npm run setup",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify native Evolvo installation",
+			"type": "shell",
+			"command": "npm run verify",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate general installation paths",
+			"type": "shell",
+			"command": "node --check scripts/setup.mjs; if ($?) { node --check scripts/verify-install.mjs }; if ($?) { npm test }; if ($?) { docker compose config }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}
