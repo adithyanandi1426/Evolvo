@@ -904,8 +904,8 @@ const server = createServer(async (request, response) => {
     }
   }
 
-  const asset = pathname === "/" ? "index.html" : pathname.slice(1);
-  if (request.method === "GET" && ["index.html", "app.js", "styles.css"].includes(asset)) {
+  const asset = pathname === "/" ? "index.html" : pathname === "/about" ? "about.html" : pathname.slice(1);
+  if (request.method === "GET" && ["index.html", "about.html", "app.js", "styles.css"].includes(asset)) {
     try {
       const content = await readFile(join(publicDir, asset));
       const contentType = asset.endsWith(".html") ? "text/html; charset=utf-8" : asset.endsWith(".js") ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8";
