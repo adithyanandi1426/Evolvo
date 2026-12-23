@@ -12,6 +12,54 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function downloadTextFile(content, fileName, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function openDetailedReport() {
+  const reportWindow = window.open("", "_blank");
+  if (!reportWindow) {
+    showStatus("Your browser blocked the report window. Allow pop-ups and try again.", "error");
+    return;
+  }
+  reportWindow.document.write(detailedReportHtml(activeReport));
+  reportWindow.document.close();
+}
+
+function downloadDetailedReport(format) {
+  const reportData = buildDetailedReport(activeReport);
+  if (format === "markdown") {
+    downloadTextFile(detailedReportMarkdown(activeReport), "evolvo-detailed-report.md", "text/markdown");
+  } else {
+    downloadTextFile(JSON.stringify(reportData, null, 2), "evolvo-detailed-report.json", "application/json");
+  }
+}
+
+async function copyExecutiveSummary() {
+  const reportData = buildDetailedReport(activeReport);
+  const summary = reportData.executiveSummary;
+  const text = [
+    `Evolvo report: ${reportData.project}`,
+    `Status: ${summary.status}`,
+    `Overall risk: ${summary.overallRisk}`,
+    `Resolved dependencies: ${summary.totalDependencies}`,
+    `Unique CVEs: ${summary.uniqueCves}`,
+    `Verified upgrade targets: ${summary.verifiedUpgradeTargets}`,
+  ].join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    showStatus("Executive summary copied to the clipboard.", "");
+  } catch {
+    showStatus("Clipboard access was unavailable. Download the report instead.", "error");
+  }
+}
+
 function showStatus(message, kind = "") {
   status.hidden = !message;
   status.className = `status ${kind}`.trim();
@@ -87,6 +135,15 @@ function renderMigrationPlan(plan) {
       <div class="migration-actions">
         <button id="download-migration-plan" type="button">Download migration plan JSON</button>
         <span>API diffs and OpenRewrite usages remain pending until their tools run.</span>
+      </div>
+      <div class="report-actions">
+        <div><strong>Detailed developer report</strong><p>Share a clear, print-ready report with scope, CVE evidence, targets, workflow status, limitations, and recommended actions.</p></div>
+        <div>
+          <button id="open-detailed-report" type="button">Open report / Print PDF</button>
+          <button id="download-report-markdown" type="button">Download Markdown</button>
+          <button id="download-report-json" type="button">Download JSON</button>
+          <button id="copy-report-summary" type="button">Copy summary</button>
+        </div>
       </div>
     </div>`;
 }
@@ -348,6 +405,10 @@ function renderReport(report) {
     if (buttonElement) showArtifactDetails(dependencies[Number(buttonElement.dataset.artifactIndex)]);
   });
   document.querySelector("#download-migration-plan")?.addEventListener("click", downloadMigrationPlan);
+  document.querySelector("#open-detailed-report")?.addEventListener("click", openDetailedReport);
+  document.querySelector("#download-report-markdown")?.addEventListener("click", () => downloadDetailedReport("markdown"));
+  document.querySelector("#download-report-json")?.addEventListener("click", () => downloadDetailedReport("json"));
+  document.querySelector("#copy-report-summary")?.addEventListener("click", copyExecutiveSummary);
   addChatMessage("assistant", "I’m ready to answer questions about this report. Ask for an artifact by name or coordinate.");
   document.querySelector("#chat-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -402,3 +463,5 @@ form.addEventListener("submit", async (event) => {
     button.querySelector("span:first-child").textContent = "Analyze project";
   }
 });
+import { buildDetailedReport, detailedReportHtml, detailedReportMarkdown } from "./report.mjs";
+
