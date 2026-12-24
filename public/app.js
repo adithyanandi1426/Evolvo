@@ -495,29 +495,6 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({ pomUrl: input.value.trim() }),
     });
 
-    coordinateForm?.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      results.hidden = true;
-      coordinateButton.disabled = true;
-      coordinateButton.querySelector("span:first-child").textContent = "Analyzing…";
-      showStatus("Checking the Maven coordinate against OSV and Maven Central.", "loading");
-      try {
-        const response = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ coordinate: coordinateInput.value.trim() }),
-        });
-        const report = await response.json();
-        if (!response.ok) throw new Error(report.error || `Analysis failed (${response.status}).`);
-        renderReport(report);
-        showStatus("");
-      } catch (error) {
-        showStatus(error.message || "Coordinate analysis failed.", "error");
-      } finally {
-        coordinateButton.disabled = false;
-        coordinateButton.querySelector("span:first-child").textContent = "Analyze coordinate";
-      }
-    });
     const report = await response.json();
     if (!response.ok) throw new Error(report.error || `Analysis failed (${response.status}).`);
     renderReport(report);
@@ -529,5 +506,39 @@ form.addEventListener("submit", async (event) => {
     button.querySelector("span:first-child").textContent = "Analyze project";
   }
 });
+
+async function analyzeCoordinate(coordinate) {
+  results.hidden = true;
+  coordinateButton.disabled = true;
+  coordinateButton.querySelector("span:first-child").textContent = "Analyzing…";
+  showStatus("Checking the Maven coordinate against OSV and Maven Central.", "loading");
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ coordinate }),
+    });
+    const report = await response.json();
+    if (!response.ok) throw new Error(report.error || `Analysis failed (${response.status}).`);
+    renderReport(report);
+    showStatus("");
+  } catch (error) {
+    showStatus(error.message || "Coordinate analysis failed.", "error");
+  } finally {
+    coordinateButton.disabled = false;
+    coordinateButton.querySelector("span:first-child").textContent = "Analyze coordinate";
+  }
+}
+
+coordinateForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  await analyzeCoordinate(coordinateInput.value.trim());
+});
+
+const initialCoordinate = new URLSearchParams(window.location.search).get("coordinate");
+if (initialCoordinate) {
+  coordinateInput.value = initialCoordinate;
+  window.setTimeout(() => analyzeCoordinate(initialCoordinate), 0);
+}
 import { buildDetailedReport, detailedReportHtml, detailedReportMarkdown } from "./report.mjs";
 

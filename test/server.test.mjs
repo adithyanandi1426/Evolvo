@@ -70,6 +70,11 @@ test("parses direct Maven coordinates and configured successor mappings", () => 
     artifactId: "core",
     version: "1.2.3",
   });
+
+  test("coordinate URL query parameter is a valid direct coordinate", () => {
+    const query = new URLSearchParams("coordinate=com.amazonaws%3Aaws-java-sdk-cloudformation");
+    assert.equal(query.get("coordinate"), "com.amazonaws:aws-java-sdk-cloudformation");
+  });
   assert.deepEqual(parseSuccessorMappings(
     "# Example\norg.example:old=org.example:new:2.0.0\n",
   ), [{
