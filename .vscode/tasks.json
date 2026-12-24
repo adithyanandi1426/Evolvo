@@ -555,6 +555,441 @@
 			"isBackground": true,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Validate Dependency Analyzer integration",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check cli.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run integrated analyzer tests",
+			"type": "shell",
+			"command": "npm test",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect integrated analyzer failures",
+			"type": "shell",
+			"command": "node --test --test-name-pattern=\"direct Maven|omitted Maven\" test/server.test.mjs",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect analyzer test failures",
+			"type": "shell",
+			"command": "node --test --test-name-pattern='direct Maven|omitted Maven' test/server.test.mjs",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Re-run integrated analyzer tests",
+			"type": "shell",
+			"command": "npm test",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Analyze direct Log4j coordinate",
+			"type": "shell",
+			"command": "npm run migration -- --coordinate \"org.apache.logging.log4j:log4j-core:2.14.1\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\direct-log4j-plan.json\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate integrated feature UI",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check public/app.js }; if ($?) { node --check public/report.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Serve integrated Evolvo API",
+			"type": "shell",
+			"command": "node server.mjs 3021",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check direct coordinate API",
+			"type": "shell",
+			"command": "$body = @{ coordinate = 'org.apache.logging.log4j:log4j-core:2.14.1' } | ConvertTo-Json; $response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3021/api/analyze' -ContentType 'application/json' -Body $body; Write-Output \"scanMode=$($response.scanMode) dependencies=$($response.dependencyCount) CVEs=$($response.migrationPlan.cveTriage.uniqueCves)\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Stop integrated Evolvo API server",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3021 -State Listen -ErrorAction Stop; Stop-Process -Id $connection.OwningProcess -Force",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run final integrated analyzer tests",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check public/app.js }; if ($?) { node --check public/report.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{},
+		{
+			"label": "Serve final integrated Evolvo",
+			"type": "shell",
+			"command": "node server.mjs 3022",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check final direct coordinate API",
+			"type": "shell",
+			"command": "$body = @{ coordinate = 'org.apache.logging.log4j:log4j-core:2.14.1' } | ConvertTo-Json; $response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3022/api/analyze' -ContentType 'application/json' -Body $body; Write-Output \"scanMode=$($response.scanMode) dependencies=$($response.dependencyCount) CVEs=$($response.migrationPlan.cveTriage.uniqueCves)\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Stop final integrated Evolvo server",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3022 -State Listen -ErrorAction Stop; Stop-Process -Id $connection.OwningProcess -Force",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Inspect Evolvo port 3000",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue; if ($connection) { Get-Process -Id $connection.OwningProcess | Select-Object Id,Path,StartTime }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart integrated Evolvo UI",
+			"type": "shell",
+			"command": "Stop-Process -Id 1840 -Force; node server.mjs",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify integrated Evolvo UI",
+			"type": "shell",
+			"command": "$html = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/').Content; if ($html -notmatch 'coordinate-form') { throw 'Direct coordinate UI missing' }; if ($html -notmatch 'Maven module inventory') { throw 'Module inventory UI missing' }; Write-Output 'Integrated UI verified at port 3000'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify integrated Evolvo assets",
+			"type": "shell",
+			"command": "$html = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/').Content; $app = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/app.js').Content; if ($html -notmatch 'coordinate-form') { throw 'Direct coordinate UI missing' }; if ($app -notmatch 'renderModuleInventory') { throw 'Module inventory renderer missing' }; Write-Output 'Integrated UI assets verified at port 3000'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Sync Dependency Analyzer integration",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github pull --ff-only origin main; Copy-Item C:\\Users\\adity\\projects\\server.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\server.mjs; Copy-Item C:\\Users\\adity\\projects\\cli.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\cli.mjs; Copy-Item C:\\Users\\adity\\projects\\lib\\migration-workflow.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\lib\\migration-workflow.mjs; Copy-Item C:\\Users\\adity\\projects\\public\\app.js C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\app.js; Copy-Item C:\\Users\\adity\\projects\\public\\report.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\report.mjs; Copy-Item C:\\Users\\adity\\projects\\public\\index.html C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\index.html; Copy-Item C:\\Users\\adity\\projects\\public\\styles.css C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\styles.css; Copy-Item C:\\Users\\adity\\projects\\README.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\README.md; Copy-Item C:\\Users\\adity\\projects\\test\\server.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\server.test.mjs; Copy-Item C:\\Users\\adity\\projects\\test\\report.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\report.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add server.mjs cli.mjs lib/migration-workflow.mjs public/app.js public/report.mjs public/index.html public/styles.css README.md test/server.test.mjs test/report.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Integrate Maven analyzer capabilities' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{},
+		{
+			"label": "Run integrated analyzer final suite",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check public/app.js }; if ($?) { node --check public/report.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Push final Maven analyzer updates",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github pull --ff-only origin main; Copy-Item C:\\Users\\adity\\projects\\server.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\server.mjs; Copy-Item C:\\Users\\adity\\projects\\test\\server.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\server.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add server.mjs test/server.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Complete Maven POM module inventory' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Inspect integrated Evolvo server",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction Stop; Get-Process -Id $connection.OwningProcess | Select-Object Id,Path,StartTime",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart final integrated Evolvo server",
+			"type": "shell",
+			"command": "Stop-Process -Id 26216 -Force; node server.mjs",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify final integrated Evolvo UI",
+			"type": "shell",
+			"command": "$html = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/').Content; $app = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/app.js').Content; if ($html -notmatch 'coordinate-form') { throw 'Direct coordinate form missing' }; if ($app -notmatch 'renderDependencyInventory') { throw 'Dependency inventory renderer missing' }; Write-Output 'Final integrated UI verified'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check Evolvo worktree status",
+			"type": "shell",
+			"command": "git status --short",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Reproduce coordinate URL behavior",
+			"type": "shell",
+			"command": "$response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/analyze' -ContentType 'application/json' -Body (@{ coordinate = 'com.amazonaws:aws-java-sdk-cloudformation' } | ConvertTo-Json); Write-Output \"scanMode=$($response.scanMode) dependencies=$($response.dependencyCount) CVEs=$($response.migrationPlan.cveTriage.uniqueCves)\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate coordinate URL fix",
+			"type": "shell",
+			"command": "node --check public/app.js; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{},
+		{
+			"label": "Restart Evolvo for coordinate URL fix",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction Stop; Stop-Process -Id $connection.OwningProcess -Force; node server.mjs",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify coordinate URL UI behavior",
+			"type": "shell",
+			"command": "$html = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/?coordinate=com.amazonaws%3Aaws-java-sdk-cloudformation#analyze').Content; $app = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/app.js').Content; if ($app -notmatch 'initialCoordinate') { throw 'URL coordinate handling missing' }; if ($app -notmatch 'analyzeCoordinate\\(initialCoordinate\\)') { throw 'URL coordinate analysis missing' }; Write-Output 'Coordinate URL handling verified'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Sync coordinate URL fix",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github pull --ff-only origin main; Copy-Item C:\\Users\\adity\\projects\\public\\app.js C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\app.js; Copy-Item C:\\Users\\adity\\projects\\test\\server.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\server.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add public/app.js test/server.test.mjs; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Handle coordinate query URLs' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate next-version workflow",
+			"type": "shell",
+			"command": "node --check server.mjs; if ($?) { node --check public/app.js }; if ($?) { node --check public/report.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Generate next-version demo plan",
+			"type": "shell",
+			"command": "npm run migration -- --pom-url \"https://github.com/LiveOverflow/log4shell/blob/main/pom.xml\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\next-version-demo-plan.json\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Inspect Evolvo server process",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction Stop; Get-Process -Id $connection.OwningProcess | Select-Object Id,Path,StartTime",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart Evolvo next-version UI",
+			"type": "shell",
+			"command": "Stop-Process -Id 7840 -Force; node server.mjs",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify next-version UI assets",
+			"type": "shell",
+			"command": "$app = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/app.js').Content; if ($app -notmatch 'renderNextVersionPlan') { throw 'Next-version UI missing' }; if ($app -notmatch 'agent-eligible') { throw 'Agent eligibility UI missing' }; Write-Output 'Next-version UI verified'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check next-version UI assets",
+			"type": "shell",
+			"command": "$app = (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/app.js').Content; if ($app -notmatch 'renderNextVersionPlan') { throw 'Next-version UI missing' }; if ($app -notmatch 'awaitingHumanApproval') { throw 'Approval summary missing' }; Write-Output 'Next-version UI verified'",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Sync next-version workflow",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github pull --ff-only origin main; Copy-Item C:\\Users\\adity\\projects\\lib\\next-version.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\lib\\next-version.mjs; Copy-Item C:\\Users\\adity\\projects\\lib\\migration-workflow.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\lib\\migration-workflow.mjs; Copy-Item C:\\Users\\adity\\projects\\server.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\server.mjs; Copy-Item C:\\Users\\adity\\projects\\public\\app.js C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\app.js; Copy-Item C:\\Users\\adity\\projects\\public\\styles.css C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\styles.css; Copy-Item C:\\Users\\adity\\projects\\public\\report.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\public\\report.mjs; Copy-Item C:\\Users\\adity\\projects\\test\\migration-workflow.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\migration-workflow.test.mjs; Copy-Item C:\\Users\\adity\\projects\\test\\server.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\server.test.mjs; Copy-Item C:\\Users\\adity\\projects\\README.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\README.md; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add lib/next-version.mjs lib/migration-workflow.mjs server.mjs public/app.js public/styles.css public/report.mjs test/migration-workflow.test.mjs test/server.test.mjs README.md; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Add next usable version workflow' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify next-version API demo",
+			"type": "shell",
+			"command": "$body = @{ pomUrl = 'https://github.com/LiveOverflow/log4shell/blob/main/pom.xml' } | ConvertTo-Json; $response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/analyze' -ContentType 'application/json' -Body $body; Write-Output \"agentEligible=$($response.migrationPlan.nextVersionPlan.summary.agentEligible) approvalRequired=$($response.migrationPlan.nextVersionPlan.summary.awaitingHumanApproval) sourceRefs=$($response.migrationPlan.nextVersionPlan.entries[0].sourceReferences.Count)\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check next-version API demo status",
+			"type": "shell",
+			"command": "$response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/analyze' -ContentType 'application/json' -Body (@{ pomUrl = 'https://github.com/LiveOverflow/log4shell/blob/main/pom.xml' } | ConvertTo-Json); $response.migrationPlan.nextVersionPlan | ConvertTo-Json -Depth 5",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify HTTP major migration decision",
+			"type": "shell",
+			"command": "$body = @{ coordinate = 'org.apache.httpcomponents:httpcore:4.4.16' } | ConvertTo-Json; $response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/analyze' -ContentType 'application/json' -Body $body; $entry = $response.migrationPlan.nextVersionPlan.entries[0]; Write-Output \"next=$($entry.nextVersion) type=$($entry.migrationType) status=$($entry.status) approval=$($entry.approvalRequired)\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check HTTP major migration decision",
+			"type": "shell",
+			"command": "$response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/analyze' -ContentType 'application/json' -Body (@{ coordinate = 'org.apache.httpcomponents:httpcore:4.4.16' } | ConvertTo-Json); $entry = $response.migrationPlan.nextVersionPlan.entries[0]; $entry | ConvertTo-Json -Depth 4",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validate successor candidate workflow",
+			"type": "shell",
+			"command": "node --check lib/release-intelligence.mjs; if ($?) { node --check lib/next-version.mjs }; if ($?) { npm test }",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Restart Evolvo successor discovery",
+			"type": "shell",
+			"command": "$connection = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction Stop; Stop-Process -Id $connection.OwningProcess -Force; node server.mjs",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check HTTP successor discovery",
+			"type": "shell",
+			"command": "$response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/analyze' -ContentType 'application/json' -Body (@{ coordinate = 'org.apache.httpcomponents:httpcore:4.4.16' } | ConvertTo-Json); $entry = $response.migrationPlan.nextVersionPlan.entries[0]; Write-Output \"next=$($entry.nextCoordinate):$($entry.nextVersion) type=$($entry.migrationType) status=$($entry.status) approval=$($entry.approvalRequired)\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect HTTP successor discovery result",
+			"type": "shell",
+			"command": "$response = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/analyze' -ContentType 'application/json' -Body (@{ coordinate = 'org.apache.httpcomponents:httpcore:4.4.16' } | ConvertTo-Json); $entry = $response.migrationPlan.nextVersionPlan.entries[0]; $entry | ConvertTo-Json -Depth 4",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Analyze HTTP successor via CLI",
+			"type": "shell",
+			"command": "npm run migration -- --coordinate \"org.apache.httpcomponents:httpcore:4.4.16\" --out \"C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\httpcore-next-plan.json\"",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sync successor discovery workflow",
+			"type": "shell",
+			"command": "git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github pull --ff-only origin main; Copy-Item C:\\Users\\adity\\projects\\lib\\release-intelligence.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\lib\\release-intelligence.mjs; Copy-Item C:\\Users\\adity\\projects\\lib\\next-version.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\lib\\next-version.mjs; Copy-Item C:\\Users\\adity\\projects\\test\\lifecycle.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\lifecycle.test.mjs; Copy-Item C:\\Users\\adity\\projects\\test\\migration-workflow.test.mjs C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\test\\migration-workflow.test.mjs; Copy-Item C:\\Users\\adity\\projects\\README.md C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github\\README.md; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github add lib/release-intelligence.mjs lib/next-version.mjs test/lifecycle.test.mjs test/migration-workflow.test.mjs README.md; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github commit -m 'Discover Maven successor candidates' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; git -C C:\\Users\\adity\\.copilot\\session-state\\c3368d4a-db21-4a4a-a944-7fe5bd54a1f4\\files\\projects-github push origin main",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check next-version worktree status",
+			"type": "shell",
+			"command": "git status --short",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }

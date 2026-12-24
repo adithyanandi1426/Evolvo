@@ -6,6 +6,7 @@ import {
   buildMigrationRecord,
   isMajorUpgrade,
 } from "../lib/migration-workflow.mjs";
+import { buildNextVersionPlan, versionChange } from "../lib/next-version.mjs";
 
 test("builds machine-readable records for direct and transitive upgrades", () => {
   const report = {
@@ -76,6 +77,74 @@ test("marks major and relocated upgrades for human approval", () => {
       paths: [],
       relocation: { from: "old.group:legacy:1.0", to: "new.group:replacement:2.0" },
     }],
+  });
+
+  test("classifies next usable versions as agent-eligible minor or approval-required major", () => {
+    const report = {
+      project: "owner/repository",
+      dependencies: [
+        {
+          groupId: "org.example",
+          artifactId: "minor",
+          version: "2.14.1",
+          lifecycle: { latestStable: { version: "2.15.0" }, sourceUrl: "https://maven.example/minor" },
+        },
+        {
+          groupId: "org.example",
+          artifactId: "major",
+          version: "4.5.14",
+          lifecycle: { latestStable: { version: "5.3.0" }, sourceUrl: "https://maven.example/major" },
+        },
+      ],
+      recommendations: [
+        { coordinate: "org.example:minor", currentVersion: "2.14.1", suggestedVersion: "2.15.0" },
+        { coordinate: "org.example:major", currentVersion: "4.5.14", suggestedVersion: "5.3.0" },
+      ],
+    };
+    const plan = buildNextVersionPlan(report);
+    assert.equal(versionChange("2.14.1", "2.15.0"), "minor");
+    assert.equal(plan.entries[0].agentEligible, true);
+    assert.equal(plan.entries[0].status, "agent-eligible");
+    assert.equal(plan.entries[1].migrationType, "major");
+    assert.equal(plan.entries[1].approvalRequired, true);
+    assert.equal(plan.entries[1].status, "awaiting-human-approval");
+  });
+
+  test("leaves libraries with no verified next usable version for later", () => {
+    const plan = buildNextVersionPlan({
+      dependencies: [{
+        groupId: "org.example",
+        artifactId: "unknown",
+        version: "1.0",
+        lifecycle: {},
+      }],
+    });
+
+    test("marks a Maven Central successor candidate as a major approval migration", () => {
+      const plan = buildNextVersionPlan({
+        dependencies: [{
+          groupId: "org.apache.httpcomponents",
+          artifactId: "httpcore",
+          version: "4.4.16",
+          lifecycle: {
+            latestStable: { version: "4.4.16" },
+            successorCandidate: {
+              groupId: "org.apache.httpcomponents.core5",
+              artifactId: "httpcore5",
+              latestStable: { version: "5.3.0" },
+              sourceUrl: "https://search.maven.org/search?q=a:httpcore5",
+            },
+          },
+        }],
+      });
+      assert.equal(plan.entries[0].nextCoordinate, "org.apache.httpcomponents.core5:httpcore5");
+      assert.equal(plan.entries[0].nextVersion, "5.3.0");
+      assert.equal(plan.entries[0].migrationType, "coordinate-replacement");
+      assert.equal(plan.entries[0].approvalRequired, true);
+      assert.equal(plan.entries[0].status, "awaiting-human-approval");
+    });
+    assert.equal(plan.entries[0].status, "leave-for-now");
+    assert.equal(plan.entries[0].nextVersion, null);
   });
   assert.equal(record.risk, "relocated-artifact");
   assert.equal(record.requiresHumanApproval, true);

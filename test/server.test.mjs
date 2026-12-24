@@ -5,10 +5,16 @@ import {
   attachRelocations,
   compareVersions,
   dependenciesFromTree,
+  dependencyInventoryFromVerbose,
   fixedVersions,
   isStableVersion,
   parseGitHubPomUrl,
   parseGitHubUrl,
+  parseCoordinate,
+  sourceReferencesForDependencies,
+  parsePomInventory,
+  parseVerboseDependencyTree,
+  parseSuccessorMappings,
   relocationsFromMavenOutput,
   severityOf,
 } from "../server.mjs";
@@ -31,6 +37,8 @@ test("parses the migration CLI trigger and output", () => {
     pomUrl: "https://github.com/example/repository/blob/main/pom.xml",
     output: "migration-plan.json",
     trigger: "scheduled",
+    coordinates: [],
+    successors: null,
     help: false,
   });
 });
@@ -47,6 +55,7 @@ test("recognizes repository URLs and POM URLs", () => {
     repository: "cs-actions",
     branch: null,
   });
+
   assert.deepEqual(parseGitHubUrl("https://github.com/CloudSlang/cs-actions/tree/master"), {
     kind: "repository",
     owner: "CloudSlang",
@@ -55,6 +64,95 @@ test("recognizes repository URLs and POM URLs", () => {
   });
   assert.equal(parseGitHubUrl("https://github.com/CloudSlang/cs-actions/blob/master/cs-amazon/pom.xml").kind, "pom");
 });
+
+test("parses direct Maven coordinates and configured successor mappings", () => {
+  assert.deepEqual(parseCoordinate("org.example:core:1.2.3"), {
+    groupId: "org.example",
+    artifactId: "core",
+    version: "1.2.3",
+  });
+
+  test("coordinate URL query parameter is a valid direct coordinate", () => {
+    const query = new URLSearchParams("coordinate=com.amazonaws%3Aaws-java-sdk-cloudformation");
+    assert.equal(query.get("coordinate"), "com.amazonaws:aws-java-sdk-cloudformation");
+  });
+  assert.deepEqual(parseSuccessorMappings(
+    "# Example\norg.example:old=org.example:new:2.0.0\n",
+  ), [{
+    source: { groupId: "org.example", artifactId: "old" },
+    target: { groupId: "org.example", artifactId: "new" },
+    sourceVersion: null,
+    targetVersion: "2.0.0",
+    configured: true,
+  }]);
+});
+
+  test("preserves omitted Maven conflict nodes in the dependency inventory", () => {
+    const verbose = [
+      "[INFO] --- maven-dependency-plugin:3.8.1:tree (default-cli) @ demo ---",
+      "[INFO] +- org.example:direct:jar:1.0:compile",
+      "[INFO] |  +- org.example:shared:jar:2.0:compile",
+      "[INFO] |  \\- org.example:shared:jar:1.0:compile - omitted for conflict with 2.0",
+    ].join("\n");
+    const documents = parseVerboseDependencyTree(verbose);
+    assert.equal(documents.length, 1);
+    assert.equal(documents[0].dependencies[0].children[1].omitted, true);
+    const inventory = dependencyInventoryFromVerbose(verbose, "demo/pom.xml");
+    const shared = inventory.find(({ artifactId }) => artifactId === "shared");
+    assert.deepEqual(shared.selectedVersions, ["2.0"]);
+    assert.deepEqual(shared.observedVersions, ["1.0", "2.0"]);
+    assert.equal(shared.conflict, true);
+    assert.equal(shared.moduleVersions[0].module, "demo/pom.xml");
+  });
+
+  test("inventories Maven POM modules, properties, and declared dependencies", () => {
+    const module = parsePomInventory(`
+      <project>
+        <parent><groupId>org.example</groupId><artifactId>parent</artifactId><version>1.0</version></parent>
+        <artifactId>demo</artifactId>
+        <properties><java.version>17</java.version><lib.version>2.3.4</lib.version></properties>
+        <modules><module>child</module></modules>
+        <dependencies><dependency>
+          <groupId>org.example</groupId><artifactId>core</artifactId><version>\${lib.version}</version>
+          <exclusions><exclusion><groupId>org.example</groupId><artifactId>unused</artifactId></exclusion></exclusions>
+        </dependency></dependencies>
+        <profiles><profile><id>integration</id><activation><activeByDefault>true</activeByDefault></activation></profile></profiles>
+      </project>
+    `, "pom.xml");
+    assert.equal(module.artifactId, "demo");
+    assert.equal(module.groupId, "org.example");
+    assert.equal(module.javaVersions["java.version"], "17");
+    assert.deepEqual(module.modules, ["child"]);
+    assert.deepEqual(module.modulePoms, ["child/pom.xml"]);
+    assert.equal(module.dependencies[0].version, "2.3.4");
+    assert.equal(module.dependencies[0].exclusions[0].artifactId, "unused");
+    assert.equal(module.profiles[0].activeByDefault, true);
+  });
+
+  test("finds bounded Java source references for a dependency package", async () => {
+    const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const directory = await mkdtemp(join(tmpdir(), "evolvo-source-"));
+    try {
+      await mkdir(join(directory, "src"), { recursive: true });
+      await writeFile(join(directory, "src", "Example.java"), [
+        "import org.apache.http.client.HttpClient;",
+        "class Example {",
+        "  HttpClient client;",
+        "}",
+      ].join("\n"));
+      const references = await sourceReferencesForDependencies(directory, [{
+        groupId: "org.apache.httpcomponents",
+        artifactId: "httpclient",
+      }]);
+      assert.equal(references["org.apache.httpcomponents:httpclient"].length, 1);
+      assert.equal(references["org.apache.httpcomponents:httpclient"][0].file, "src/Example.java");
+      assert.equal(references["org.apache.httpcomponents:httpclient"][0].symbol, "HttpClient");
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
 
 test("recognizes stable releases and sorts numeric versions", () => {
   assert.equal(isStableVersion("2.10.0"), true);

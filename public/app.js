@@ -3,6 +3,9 @@ const input = document.querySelector("#pom-url");
 const button = document.querySelector("#analyze-button");
 const status = document.querySelector("#status");
 const results = document.querySelector("#results");
+const coordinateForm = document.querySelector("#coordinate-form");
+const coordinateInput = document.querySelector("#maven-coordinate");
+const coordinateButton = document.querySelector("#coordinate-button");
 let activeReport = null;
 let chatHistory = [];
 
@@ -101,6 +104,66 @@ function renderCveTriage(triage) {
       <div class="cve-summary"><strong>${escapeHtml(triage.upgradeRecommended)}</strong> upgrade recommended · <strong>${escapeHtml(triage.manualReview)}</strong> manual review</div>
       ${records || `<div class="empty-state">No known CVE was returned by OSV for the resolved dependency versions.</div>`}
     </div>`;
+}
+
+function renderModuleInventory(moduleInventory) {
+  const modules = moduleInventory?.modules ?? [];
+  const rows = modules.map((module) => `
+    <tr>
+      <td><code>${escapeHtml(module.pom)}</code></td>
+      <td>${escapeHtml(module.groupId)}:${escapeHtml(module.artifactId)}:${escapeHtml(module.version)}</td>
+      <td>${escapeHtml(Object.values(module.javaVersions ?? {}).join(", ") || "Not declared")}</td>
+      <td>${escapeHtml(module.profiles?.map(({ id }) => id).join(", ") || "None")}</td>
+      <td>${escapeHtml(module.dependencies?.length ?? 0)} declared · ${escapeHtml(module.managedDependencies?.length ?? 0)} managed</td>
+    </tr>`).join("");
+  return `
+    <div class="results-heading"><h3>Maven module inventory</h3><span>${modules.length} POM${modules.length === 1 ? "" : "s"} · declared configuration</span></div>
+    <div class="dependency-table-wrap"><table class="dependency-table module-inventory-table">
+      <thead><tr><th>POM</th><th>Coordinates</th><th>Java settings</th><th>Profiles</th><th>Dependencies</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5">No POM inventory was returned.</td></tr>`}</tbody>
+    </table></div>`;
+}
+
+function renderDependencyInventory(dependencyInventory) {
+  const artifacts = dependencyInventory ?? [];
+  const rows = artifacts.map((artifact) => `
+    <tr>
+      <td><code>${escapeHtml(artifact.groupId)}:${escapeHtml(artifact.artifactId)}</code></td>
+      <td>${escapeHtml(artifact.selectedVersions.join(", ") || "None")}</td>
+      <td>${escapeHtml(artifact.observedVersions.join(", ") || "None")}</td>
+      <td>${artifact.conflict ? "Conflict" : "No conflict"}${artifact.versionSkewAcrossModules ? " · version skew" : ""}</td>
+      <td>${escapeHtml(artifact.moduleVersions.map(({ module, selectedVersions }) =>
+        `${module}: ${selectedVersions.join(", ") || "none"}`).join(" · "))}</td>
+    </tr>`).join("");
+  return `
+    <div class="results-heading"><h3>Consolidated dependency inventory</h3><span>${artifacts.length} artifacts · selected and observed versions</span></div>
+    <div class="dependency-table-wrap"><table class="dependency-table inventory-table">
+      <thead><tr><th>Artifact</th><th>Selected versions</th><th>Observed versions</th><th>Conflict status</th><th>Module versions</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5">No consolidated dependency inventory was returned.</td></tr>`}</tbody>
+    </table></div>`;
+}
+
+function renderNextVersionPlan(nextVersionPlan) {
+  const entries = nextVersionPlan?.entries ?? [];
+  const rows = entries.map((entry) => {
+    const target = entry.nextVersion
+      ? `${escapeHtml(entry.nextCoordinate)}:${escapeHtml(entry.nextVersion)}`
+      : "Unknown";
+    const sourceReferences = entry.sourceReferences?.length
+      ? entry.sourceReferences.map(({ file, lineStart, lineEnd, symbol }) =>
+        `${escapeHtml(file)}:${lineStart}-${lineEnd} (${escapeHtml(symbol)})`).join("<br>")
+      : "No Java reference found";
+    return `
+      <article class="next-version-entry">
+        <div><span class="next-coordinate">${escapeHtml(entry.coordinate)}:${escapeHtml(entry.currentVersion)}</span><p>${target}</p></div>
+        <div><span class="next-status ${escapeHtml(entry.status)}">${escapeHtml(entry.status)}</span><span>${escapeHtml(entry.migrationType)}</span></div>
+        <div><strong>${escapeHtml(entry.nextStep)}</strong><p>${sourceReferences}</p></div>
+      </article>`;
+  }).join("");
+  const summary = nextVersionPlan?.summary ?? {};
+  return `
+    <div class="results-heading"><h3>Next usable version plan</h3><span>${escapeHtml(summary.agentEligible ?? 0)} agent eligible · ${escapeHtml(summary.awaitingHumanApproval ?? 0)} approval required · ${escapeHtml(summary.leaveForNow ?? 0)} leave for now</span></div>
+    <div class="next-version-panel">${rows || `<div class="empty-state">No next-version decisions were produced.</div>`}</div>`;
 }
 
 function renderRecommendation(item) {
@@ -363,6 +426,9 @@ function renderReport(report) {
     </div>
     <div class="inventory-note">Release dates come from Maven Central. “Stable” means the version is not classified as a pre-release; it does not establish support, compatibility, or security. Maven POM relocations and catalog-reported relationships are shown separately.</div>
     ${report.metadataWarnings?.length ? `<div class="inventory-note warning-note">${report.metadataWarnings.map(escapeHtml).join("<br>")}</div>` : ""}
+    ${report.moduleInventory ? renderModuleInventory(report.moduleInventory) : ""}
+    ${report.dependencyInventory ? renderDependencyInventory(report.dependencyInventory) : ""}
+    ${report.migrationPlan?.nextVersionPlan ? renderNextVersionPlan(report.migrationPlan.nextVersionPlan) : ""}
     <div class="results-heading"><h3>All dependencies</h3><span>Direct and transitive · resolved Maven coordinates</span></div>
     <div class="dependency-filters">
       <label class="filter-search">Search artifacts, versions, paths<input id="dependency-search" type="search" placeholder="e.g. httpcore, 4.5.14, org.apache"></label>
@@ -452,6 +518,7 @@ form.addEventListener("submit", async (event) => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ pomUrl: input.value.trim() }),
     });
+
     const report = await response.json();
     if (!response.ok) throw new Error(report.error || `Analysis failed (${response.status}).`);
     renderReport(report);
@@ -463,5 +530,39 @@ form.addEventListener("submit", async (event) => {
     button.querySelector("span:first-child").textContent = "Analyze project";
   }
 });
+
+async function analyzeCoordinate(coordinate) {
+  results.hidden = true;
+  coordinateButton.disabled = true;
+  coordinateButton.querySelector("span:first-child").textContent = "Analyzing…";
+  showStatus("Checking the Maven coordinate against OSV and Maven Central.", "loading");
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ coordinate }),
+    });
+    const report = await response.json();
+    if (!response.ok) throw new Error(report.error || `Analysis failed (${response.status}).`);
+    renderReport(report);
+    showStatus("");
+  } catch (error) {
+    showStatus(error.message || "Coordinate analysis failed.", "error");
+  } finally {
+    coordinateButton.disabled = false;
+    coordinateButton.querySelector("span:first-child").textContent = "Analyze coordinate";
+  }
+}
+
+coordinateForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  await analyzeCoordinate(coordinateInput.value.trim());
+});
+
+const initialCoordinate = new URLSearchParams(window.location.search).get("coordinate");
+if (initialCoordinate) {
+  coordinateInput.value = initialCoordinate;
+  window.setTimeout(() => analyzeCoordinate(initialCoordinate), 0);
+}
 import { buildDetailedReport, detailedReportHtml, detailedReportMarkdown } from "./report.mjs";
 

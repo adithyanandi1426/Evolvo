@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { deterministicAnswer } from "../lib/assistant.mjs";
 import { classifyMaintenance } from "../lib/maintenance.mjs";
-import { metadataVersions } from "../lib/release-intelligence.mjs";
+import {
+  metadataVersions,
+  successorCandidateFromDocs,
+} from "../lib/release-intelligence.mjs";
 import {
   classifyVersion,
   compareMavenVersions,
@@ -53,6 +56,20 @@ test("uses Maven metadata as a version-only fallback without inventing publicati
   assert.equal(result.versions[0].stability.stable, true);
   assert.equal(result.versions[1].stability.stable, false);
   assert.equal(metadataVersions({ groupId: "org.example", artifactId: "empty" }, "<metadata/>"), null);
+});
+
+test("discovers a numbered successor artifact from Maven Central search documents", () => {
+  const candidate = successorCandidateFromDocs({
+    groupId: "org.apache.httpcomponents",
+    artifactId: "httpcore",
+  }, [
+    { g: "org.apache.httpcomponents.core5", a: "httpcore5", v: "5.3.0" },
+    { g: "org.apache.httpcomponents", a: "httpcore", v: "4.4.16" },
+  ]);
+  assert.deepEqual(candidate, {
+    groupId: "org.apache.httpcomponents.core5",
+    artifactId: "httpcore5",
+  });
 });
 
 test("parses Maven POM relocation separately from ordinary successor hints", () => {
