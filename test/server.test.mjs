@@ -117,6 +117,7 @@ test("parses direct Maven coordinates and configured successor mappings", () => 
     assert.equal(module.groupId, "org.example");
     assert.equal(module.javaVersions["java.version"], "17");
     assert.deepEqual(module.modules, ["child"]);
+    assert.deepEqual(module.modulePoms, ["child/pom.xml"]);
     assert.equal(module.dependencies[0].version, "2.3.4");
     assert.equal(module.dependencies[0].exclusions[0].artifactId, "unused");
     assert.equal(module.profiles[0].activeByDefault, true);

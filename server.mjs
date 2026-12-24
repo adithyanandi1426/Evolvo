@@ -586,6 +586,11 @@ function parsePomInventory(pomXml, pomPath) {
   const modules = xmlBlocks(withoutComments, "modules").flatMap((block) =>
     [...block.matchAll(/<(?:[^:>]+:)?module(?:\s[^>]*)?>([^<]+)<\/(?:[^:>]+:)?module>/gi)]
       .map((match) => match[1].trim()));
+  const pomDirectory = pomPath.includes("/") ? pomPath.slice(0, pomPath.lastIndexOf("/")) : "";
+  const modulePoms = modules.map((module) => {
+    const path = module.toLowerCase().endsWith("pom.xml") ? module : `${module}/pom.xml`;
+    return pomDirectory ? `${pomDirectory}/${path}` : path;
+  });
   const javaVersions = {};
   for (const name of ["java.version", "maven.compiler.source", "maven.compiler.target"]) {
     if (properties[name]) javaVersions[name] = resolve(properties[name]);
@@ -602,6 +607,7 @@ function parsePomInventory(pomXml, pomPath) {
       version: resolve(tagText(parentBlock, "version")),
     },
     modules,
+    modulePoms,
     profiles,
     javaVersions,
     properties,
@@ -614,7 +620,16 @@ async function buildPomInventory(checkoutDir, pomPaths) {
   const modules = [];
   for (const pomPath of pomPaths) {
     const content = await readFile(resolve(checkoutDir, pomPath), "utf8");
-    modules.push(parsePomInventory(content, pomPath));
+    const module = parsePomInventory(content, pomPath);
+    const moduleDirectory = resolve(checkoutDir, pomPath, "..");
+    module.sourceDirectories = [];
+    for (const sourceDirectory of ["src/main/java", "src/test/java"]) {
+      const sourcePath = resolve(moduleDirectory, sourceDirectory);
+      if ((await stat(sourcePath).catch(() => null))?.isDirectory()) {
+        module.sourceDirectories.push(sourcePath.slice(resolve(checkoutDir).length + 1).replaceAll(sep, "/"));
+      }
+    }
+    modules.push(module);
   }
   return {
     moduleCount: modules.length,
