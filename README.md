@@ -114,6 +114,10 @@ For each resolved library, Evolvo creates a next-version decision:
 
 The decision uses Maven Central release metadata, OSV-verified recommendations, Maven POM relocation chains, catalog-reported relationships, and configured successor mappings. It does not treat a catalog relationship as proof of source or behavioral compatibility.
 
+Maven Central successor-candidate discovery searches numbered artifact names such as `httpcore5` when the current artifact is `httpcore`. A candidate is accepted only when it has a related Maven group and a verified stable release.
+
+A coordinate replacement is always approval-required. For example, `org.apache.httpcomponents:httpcore:4.4.16` can resolve to `org.apache.httpcomponents.core5:httpcore5:5.4.2` as a major migration decision.
+
 When repository source is available, Evolvo records bounded Java references with file paths, line ranges, imported symbols, and short excerpts. The source reference layer is evidence for code review; it does not claim a complete API migration or automatically edit source.
 
 ## Install as a container

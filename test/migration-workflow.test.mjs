@@ -119,6 +119,30 @@ test("marks major and relocated upgrades for human approval", () => {
         lifecycle: {},
       }],
     });
+
+    test("marks a Maven Central successor candidate as a major approval migration", () => {
+      const plan = buildNextVersionPlan({
+        dependencies: [{
+          groupId: "org.apache.httpcomponents",
+          artifactId: "httpcore",
+          version: "4.4.16",
+          lifecycle: {
+            latestStable: { version: "4.4.16" },
+            successorCandidate: {
+              groupId: "org.apache.httpcomponents.core5",
+              artifactId: "httpcore5",
+              latestStable: { version: "5.3.0" },
+              sourceUrl: "https://search.maven.org/search?q=a:httpcore5",
+            },
+          },
+        }],
+      });
+      assert.equal(plan.entries[0].nextCoordinate, "org.apache.httpcomponents.core5:httpcore5");
+      assert.equal(plan.entries[0].nextVersion, "5.3.0");
+      assert.equal(plan.entries[0].migrationType, "coordinate-replacement");
+      assert.equal(plan.entries[0].approvalRequired, true);
+      assert.equal(plan.entries[0].status, "awaiting-human-approval");
+    });
     assert.equal(plan.entries[0].status, "leave-for-now");
     assert.equal(plan.entries[0].nextVersion, null);
   });
