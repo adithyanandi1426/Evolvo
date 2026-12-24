@@ -53,6 +53,7 @@ function buildDetailedReport(report) {
       scannedModuleCount: plan.scanSummary?.scannedModuleCount ?? report.scannedModuleCount ?? 1,
       failedModuleCount: plan.scanSummary?.failedModuleCount ?? report.failedModuleCount ?? 0,
     },
+    nextVersionPlan: plan.nextVersionPlan ?? { status: "no-libraries", summary: {}, entries: [] },
     moduleInventory: report.moduleInventory ?? { moduleCount: 0, modules: [] },
     dependencyInventory: report.dependencyInventory ?? [],
     methodology: [
@@ -141,6 +142,7 @@ function detailedReportMarkdown(report) {
   const targets = reportData.verifiedUpgradeTargets;
   const moduleInventory = reportData.moduleInventory?.modules ?? [];
   const dependencyInventory = reportData.dependencyInventory ?? [];
+  const nextVersionEntries = reportData.nextVersionPlan?.entries ?? [];
   const lines = [
     "# Evolvo Dependency Risk and Migration Report",
     "",
@@ -181,6 +183,17 @@ function detailedReportMarkdown(report) {
   } else {
     dependencyInventory.forEach((artifact) => {
       lines.push(`- ${artifact.groupId}:${artifact.artifactId}: selected ${artifact.selectedVersions.join(", ") || "none"}; observed ${artifact.observedVersions.join(", ") || "none"}; ${artifact.conflict ? "conflict" : "no conflict"}${artifact.versionSkewAcrossModules ? "; version skew" : ""}`);
+    });
+  }
+  lines.push("", "## Next Usable Version Plan", "");
+  if (!nextVersionEntries.length) {
+    lines.push("No next-version decisions were produced.");
+  } else {
+    nextVersionEntries.forEach((entry) => {
+      lines.push(`- ${entry.coordinate}:${entry.currentVersion} -> ${entry.nextCoordinate ?? "unknown"}:${entry.nextVersion ?? "unknown"}; ${entry.migrationType}; ${entry.status}; ${entry.nextStep}`);
+      entry.sourceReferences.forEach((reference) => {
+        lines.push(`  - Source: ${reference.file}:${reference.lineStart}-${reference.lineEnd} (${reference.symbol})`);
+      });
     });
   }
   lines.push(
@@ -235,6 +248,7 @@ function detailedReportHtml(report) {
   const targets = reportData.verifiedUpgradeTargets;
   const moduleInventory = reportData.moduleInventory?.modules ?? [];
   const dependencyInventory = reportData.dependencyInventory ?? [];
+  const nextVersionEntries = reportData.nextVersionPlan?.entries ?? [];
   const findingRows = findings.length
     ? findings.map((finding) => `<tr><td>${escapeHtml(finding.severity)}</td><td>${escapeHtml(finding.cve)}</td><td><code>${escapeHtml(finding.dependency)}</code></td><td>${escapeHtml(finding.targetVersion ?? "Manual review")}</td><td>${escapeHtml(finding.affectedModules.join(", "))}</td><td>${finding.dependencyPaths.map(escapeHtml).join("<br>") || "Not recorded"}</td><td>${finding.advisoryReferences.map((url) => `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">Advisory source</a>`).join("<br>") || "Not recorded"}</td></tr>`).join("")
     : `<tr><td colspan="7">No matching OSV CVE record was returned during this scan.</td></tr>`;
@@ -249,6 +263,9 @@ function detailedReportHtml(report) {
   const dependencyRows = dependencyInventory.length
     ? dependencyInventory.map((artifact) => `<tr><td><code>${escapeHtml(artifact.groupId)}:${escapeHtml(artifact.artifactId)}</code></td><td>${escapeHtml(artifact.selectedVersions.join(", "))}</td><td>${escapeHtml(artifact.observedVersions.join(", "))}</td><td>${artifact.conflict ? "Conflict" : "No conflict"}${artifact.versionSkewAcrossModules ? " · version skew" : ""}</td></tr>`).join("")
     : `<tr><td colspan="4">No consolidated dependency inventory was returned.</td></tr>`;
+  const nextVersionRows = nextVersionEntries.length
+    ? nextVersionEntries.map((entry) => `<tr><td><code>${escapeHtml(entry.coordinate)}:${escapeHtml(entry.currentVersion)}</code></td><td>${entry.nextVersion ? `<code>${escapeHtml(entry.nextCoordinate)}:${escapeHtml(entry.nextVersion)}</code>` : "Unknown"}</td><td>${escapeHtml(entry.migrationType)}</td><td>${escapeHtml(entry.status)}</td><td>${escapeHtml(entry.sourceReferences.map(({ file }) => file).join(", ") || "No Java reference found")}</td></tr>`).join("")
+    : `<tr><td colspan="5">No next-version decisions were produced.</td></tr>`;
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evolvo Dependency Risk Report — ${escapeHtml(reportData.project)}</title><style>
     body{margin:0;background:#f4f6f2;color:#172019;font:14px/1.55 Arial,sans-serif}.toolbar{position:sticky;top:0;padding:12px 24px;background:#172019;color:white;text-align:right}.toolbar button{padding:8px 13px;border:0;border-radius:5px;background:#c4f46b;color:#172019;font-weight:700;cursor:pointer}.report{max-width:980px;margin:auto;padding:42px 24px}.kicker{color:#537a25;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{margin:8px 0 5px;font-size:34px}h2{margin:32px 0 12px;font-size:21px;border-bottom:1px solid #ccd5cb;padding-bottom:7px}.project{color:#586259}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}.summary div{padding:14px;border:1px solid #ccd5cb;border-radius:7px;background:white}.summary strong,.summary span{display:block}.summary strong{font-size:24px}.summary span{color:#586259;font-size:11px}.status{padding:14px;border-left:4px solid #537a25;background:#e9f1df}.status strong{font-size:18px}table{width:100%;border-collapse:collapse;background:white}th,td{padding:9px;border:1px solid #d9dfd8;text-align:left;vertical-align:top;font-size:12px}th{background:#e8ece7}code{font-family:monospace;overflow-wrap:anywhere}.list{padding-left:18px}.warning{padding:12px;border-left:4px solid #c17b20;background:#fff2d8}.footer{margin-top:40px;padding-top:16px;border-top:1px solid #ccd5cb;color:#586259;font-size:11px}@media print{.toolbar{display:none}.report{padding:0}.summary{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid}body{background:white}}
@@ -259,6 +276,7 @@ function detailedReportHtml(report) {
     <h2>Scope</h2><p>Scan mode: <strong>${escapeHtml(reportData.scope.scanMode)}</strong>. Scanned modules: <strong>${escapeHtml(reportData.scope.scannedModuleCount)}</strong>; failed modules: <strong>${escapeHtml(reportData.scope.failedModuleCount)}</strong>.</p><p>Affected modules: ${escapeHtml(reportData.scope.affectedModules.join(", ") || "None")}</p>
     <h2>Maven module inventory</h2><table><thead><tr><th>POM</th><th>Coordinates</th><th>Java settings</th><th>Profiles</th></tr></thead><tbody>${moduleRows}</tbody></table>
     <h2>Consolidated dependency inventory</h2><table><thead><tr><th>Artifact</th><th>Selected</th><th>Observed</th><th>Status</th></tr></thead><tbody>${dependencyRows}</tbody></table>
+    <h2>Next usable version plan</h2><table><thead><tr><th>Current</th><th>Next usable target</th><th>Migration type</th><th>Status</th><th>Java references</th></tr></thead><tbody>${nextVersionRows}</tbody></table>
     <h2>CVE findings</h2><table><thead><tr><th>Severity</th><th>CVE</th><th>Dependency</th><th>Target</th><th>Modules</th><th>Dependency paths</th><th>Evidence</th></tr></thead><tbody>${findingRows}</tbody></table>
     <h2>Verified upgrade targets</h2><table><thead><tr><th>Coordinate</th><th>Current</th><th>Target</th><th>Risk</th><th>Modules</th><th>Dependency paths</th><th>Human approval</th></tr></thead><tbody>${targetRows}</tbody></table>
     <h2>Workflow status</h2><table><thead><tr><th>Stage</th><th>Status</th></tr></thead><tbody>${workflowRows}</tbody></table>

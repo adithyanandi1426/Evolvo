@@ -531,6 +531,78 @@ async function findPomFiles(directory, relativeDirectory = "") {
   return result;
 }
 
+async function findJavaFiles(directory, relativeDirectory = "", result = []) {
+  if (result.length >= 500) return result;
+  const entries = await readdir(join(directory, relativeDirectory), { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.name === ".git" || entry.name === "target" || entry.name === "node_modules") continue;
+    const relativePath = relativeDirectory ? join(relativeDirectory, entry.name) : entry.name;
+    if (entry.isDirectory()) {
+      await findJavaFiles(directory, relativePath, result);
+    } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".java")) {
+      result.push(relativePath.replaceAll(sep, "/"));
+    }
+    if (result.length >= 500) break;
+  }
+  return result;
+}
+
+function packageHints(dependency) {
+  const hints = new Set([dependency.groupId]);
+  const artifact = dependency.artifactId.toLowerCase();
+  const service = artifact.replace(/^aws-java-sdk-/, "").replace(/-/g, ".");
+  if (artifact.startsWith("aws-java-sdk-")) hints.add(`com.amazonaws.services.${service}`);
+  if (artifact.startsWith("http")) hints.add("org.apache.http");
+  if (artifact.startsWith("log4j")) hints.add("org.apache.logging.log4j");
+  if (artifact.startsWith("commons-")) hints.add(`org.apache.commons.${artifact.slice(8).replace(/-/g, ".")}`);
+  if (artifact.startsWith("jackson-")) hints.add("com.fasterxml.jackson");
+  if (artifact === "gson") hints.add("com.google.gson");
+  if (artifact === "json-path") hints.add("com.jayway.jsonpath");
+  if (artifact === "jdom") hints.add("org.jdom");
+  if (artifact.startsWith("poi")) hints.add("org.apache.poi");
+  return [...hints];
+}
+
+async function sourceReferencesForDependencies(checkoutDir, dependencies) {
+  const javaFiles = await findJavaFiles(checkoutDir);
+  const references = {};
+  const importPattern = /^\s*import\s+(?:static\s+)?([A-Za-z0-9_.]+)(?:\.\*)?\s*;/;
+  for (const dependency of dependencies) {
+    const coordinate = `${dependency.groupId}:${dependency.artifactId}`;
+    const hints = packageHints(dependency);
+    const found = [];
+    for (const file of javaFiles) {
+      const content = await readFile(resolve(checkoutDir, file), "utf8").catch(() => "");
+      if (!content) continue;
+      const lines = content.split(/\r?\n/);
+      for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+        const importMatch = lines[lineIndex].match(importPattern);
+        if (!importMatch) continue;
+        const importName = importMatch[1];
+        if (!hints.some((hint) => importName === hint || importName.startsWith(`${hint}.`))) continue;
+        const symbol = importName.split(".").at(-1);
+        const usageLine = lines.findIndex((line, index) =>
+          index > lineIndex && new RegExp(`\\b${symbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(line));
+        const line = usageLine >= 0 ? usageLine : lineIndex;
+        const start = Math.max(0, line - 1);
+        const end = Math.min(lines.length - 1, line + 1);
+        found.push({
+          file,
+          lineStart: start + 1,
+          lineEnd: end + 1,
+          symbol,
+          importName,
+          excerpt: lines.slice(start, end + 1).join("\n").trim(),
+        });
+        if (found.length >= 20) break;
+      }
+      if (found.length >= 20) break;
+    }
+    references[coordinate] = found;
+  }
+  return references;
+}
+
 function tagText(xml, tagName, fallback = "") {
   const pattern = new RegExp(`<(?:[^:>]+:)?${tagName}(?:\\s[^>]*)?>([^<]*)</(?:[^:>]+:)?${tagName}>`, "i");
   return xml.match(pattern)?.[1]?.trim() || fallback;
@@ -1148,6 +1220,7 @@ async function analyzeProject(inputUrl, trigger = "on-demand") {
     }
     const dependencies = mergeDependencies(dependenciesByModule);
     const dependencyInventory = mergeDependencyInventory(dependencyInventoryByModule);
+    const sourceReferences = await sourceReferencesForDependencies(checkoutDir, dependencies);
     const relocationInfo = [...relocationMap.values()];
 
     const vulnerabilityMap = await getVulnerabilityResults(dependencies);
@@ -1205,6 +1278,7 @@ async function analyzeProject(inputUrl, trigger = "on-demand") {
       affectedModules: pomPaths,
       moduleInventory: pomInventory,
       dependencyInventory,
+      sourceReferences,
       scanMode: parsed.kind === "pom" ? "single-pom" : "repository",
       scannedModuleCount: pomPaths.length - moduleErrors.length,
       failedModuleCount: moduleErrors.length,
@@ -1382,6 +1456,7 @@ export {
   parseGitHubPomUrl,
   parseGitHubUrl,
   parseCoordinate,
+  sourceReferencesForDependencies,
   parsePomInventory,
   parseVerboseDependencyTree,
   parseSuccessorMappings,

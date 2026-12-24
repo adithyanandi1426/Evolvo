@@ -143,6 +143,29 @@ function renderDependencyInventory(dependencyInventory) {
     </table></div>`;
 }
 
+function renderNextVersionPlan(nextVersionPlan) {
+  const entries = nextVersionPlan?.entries ?? [];
+  const rows = entries.map((entry) => {
+    const target = entry.nextVersion
+      ? `${escapeHtml(entry.nextCoordinate)}:${escapeHtml(entry.nextVersion)}`
+      : "Unknown";
+    const sourceReferences = entry.sourceReferences?.length
+      ? entry.sourceReferences.map(({ file, lineStart, lineEnd, symbol }) =>
+        `${escapeHtml(file)}:${lineStart}-${lineEnd} (${escapeHtml(symbol)})`).join("<br>")
+      : "No Java reference found";
+    return `
+      <article class="next-version-entry">
+        <div><span class="next-coordinate">${escapeHtml(entry.coordinate)}:${escapeHtml(entry.currentVersion)}</span><p>${target}</p></div>
+        <div><span class="next-status ${escapeHtml(entry.status)}">${escapeHtml(entry.status)}</span><span>${escapeHtml(entry.migrationType)}</span></div>
+        <div><strong>${escapeHtml(entry.nextStep)}</strong><p>${sourceReferences}</p></div>
+      </article>`;
+  }).join("");
+  const summary = nextVersionPlan?.summary ?? {};
+  return `
+    <div class="results-heading"><h3>Next usable version plan</h3><span>${escapeHtml(summary.agentEligible ?? 0)} agent eligible · ${escapeHtml(summary.awaitingHumanApproval ?? 0)} approval required · ${escapeHtml(summary.leaveForNow ?? 0)} leave for now</span></div>
+    <div class="next-version-panel">${rows || `<div class="empty-state">No next-version decisions were produced.</div>`}</div>`;
+}
+
 function renderRecommendation(item) {
   const version = item.suggestedVersion
     ? `${escapeHtml(item.coordinate)}:${escapeHtml(item.suggestedVersion)}`
@@ -405,6 +428,7 @@ function renderReport(report) {
     ${report.metadataWarnings?.length ? `<div class="inventory-note warning-note">${report.metadataWarnings.map(escapeHtml).join("<br>")}</div>` : ""}
     ${report.moduleInventory ? renderModuleInventory(report.moduleInventory) : ""}
     ${report.dependencyInventory ? renderDependencyInventory(report.dependencyInventory) : ""}
+    ${report.migrationPlan?.nextVersionPlan ? renderNextVersionPlan(report.migrationPlan.nextVersionPlan) : ""}
     <div class="results-heading"><h3>All dependencies</h3><span>Direct and transitive · resolved Maven coordinates</span></div>
     <div class="dependency-filters">
       <label class="filter-search">Search artifacts, versions, paths<input id="dependency-search" type="search" placeholder="e.g. httpcore, 4.5.14, org.apache"></label>

@@ -11,6 +11,7 @@ import {
   parseGitHubPomUrl,
   parseGitHubUrl,
   parseCoordinate,
+  sourceReferencesForDependencies,
   parsePomInventory,
   parseVerboseDependencyTree,
   parseSuccessorMappings,
@@ -126,6 +127,31 @@ test("parses direct Maven coordinates and configured successor mappings", () => 
     assert.equal(module.dependencies[0].version, "2.3.4");
     assert.equal(module.dependencies[0].exclusions[0].artifactId, "unused");
     assert.equal(module.profiles[0].activeByDefault, true);
+  });
+
+  test("finds bounded Java source references for a dependency package", async () => {
+    const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const directory = await mkdtemp(join(tmpdir(), "evolvo-source-"));
+    try {
+      await mkdir(join(directory, "src"), { recursive: true });
+      await writeFile(join(directory, "src", "Example.java"), [
+        "import org.apache.http.client.HttpClient;",
+        "class Example {",
+        "  HttpClient client;",
+        "}",
+      ].join("\n"));
+      const references = await sourceReferencesForDependencies(directory, [{
+        groupId: "org.apache.httpcomponents",
+        artifactId: "httpclient",
+      }]);
+      assert.equal(references["org.apache.httpcomponents:httpclient"].length, 1);
+      assert.equal(references["org.apache.httpcomponents:httpclient"][0].file, "src/Example.java");
+      assert.equal(references["org.apache.httpcomponents:httpclient"][0].symbol, "HttpClient");
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 
 test("recognizes stable releases and sorts numeric versions", () => {

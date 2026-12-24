@@ -104,6 +104,18 @@ Configured mappings are labeled as configured; they are not treated as formal Ma
 
 The web UI exposes the same direct-coordinate path and displays Maven module inventory plus consolidated conflict/version-skew evidence.
 
+## Next usable version planning
+
+For each resolved library, Evolvo creates a next-version decision:
+
+- **Agent eligible:** a verified minor or patch update. The plan identifies the target version, proposed Maven change, affected Java references, and required validation.
+- **Awaiting human approval:** a major version change or artifact-coordinate replacement. The plan creates migration evidence and requires developer approval before code changes.
+- **Leave for now:** no verified next usable version or successor coordinate was found.
+
+The decision uses Maven Central release metadata, OSV-verified recommendations, Maven POM relocation chains, catalog-reported relationships, and configured successor mappings. It does not treat a catalog relationship as proof of source or behavioral compatibility.
+
+When repository source is available, Evolvo records bounded Java references with file paths, line ranges, imported symbols, and short excerpts. The source reference layer is evidence for code review; it does not claim a complete API migration or automatically edit source.
+
 ## Install as a container
 
 For a production-like public deployment, use Docker Compose:
