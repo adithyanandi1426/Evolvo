@@ -157,6 +157,15 @@
           </div>
           <div class="form-foot"><span>Analyze trusted repositories only</span><span>Dependency graph resolved by Maven</span></div>
         </form>
+        <form id="coordinate-form" class="search-panel coordinate-panel">
+          <label for="maven-coordinate">Or analyze one Maven coordinate directly</label>
+          <div class="search-row">
+            <input id="maven-coordinate" name="coordinate" autocomplete="off" spellcheck="false" required
+              placeholder="org.apache.logging.log4j:log4j-core:2.14.1">
+            <button id="coordinate-button" type="submit"><span>Analyze coordinate</span><span aria-hidden="true">→</span></button>
+          </div>
+          <div class="form-foot"><span>Latest stable version is selected if the version is omitted</span><span>OSV + Maven Central</span></div>
+        </form>
         <div id="status" class="status" role="status" aria-live="polite" hidden></div>
       </section>
 

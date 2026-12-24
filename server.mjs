@@ -306,6 +306,136 @@ function dependenciesFromTree(tree, projectCoordinates) {
   return [...result.values()];
 }
 
+function parseVerboseDependencyTree(text) {
+  const documents = [];
+  const headerPattern = /^\[INFO\]\s+--- .*:tree(?: \([^)]*\))? @ ([^ ]+) ---$/;
+  const treePattern = /^\[INFO\]\s+((?:\|  |   )*)(?:\+-|\\-)\s+(.+)$/;
+  const omittedPattern = /\s+- omitted for (.+?)\)?$/;
+  let current = null;
+  let stack = [];
+
+  for (const line of text.split(/\r?\n/)) {
+    const header = line.match(headerPattern);
+    if (header) {
+      current = { artifactId: header[1], dependencies: [] };
+      documents.push(current);
+      stack = [];
+      continue;
+    }
+    const match = line.match(treePattern);
+    if (!match || !current) continue;
+    const depth = match[1].length / 3;
+    let body = match[2].trim();
+    const omitted = body.match(omittedPattern);
+    const omittedReason = omitted?.[1]?.trim() ?? "";
+    if (omitted) body = body.slice(0, omitted.index).trim();
+    const coordinate = body.replace(/[()]/g, "").trim().split(/\s+/)[0].split(":");
+    let groupId;
+    let artifactId;
+    let type;
+    let classifier = "";
+    let version;
+    let scope;
+    if (coordinate.length === 5) {
+      [groupId, artifactId, type, version, scope] = coordinate;
+    } else if (coordinate.length === 6) {
+      [groupId, artifactId, type, classifier, version, scope] = coordinate;
+    } else {
+      continue;
+    }
+    const node = {
+      groupId,
+      artifactId,
+      type,
+      classifier,
+      version,
+      scope,
+      optional: body.includes("(optional)"),
+      omitted: Boolean(omittedReason),
+      omittedReason,
+      path: [],
+      children: [],
+    };
+    if (depth === 0) {
+      current.dependencies.push(node);
+    } else if (depth <= stack.length) {
+      stack[depth - 1].children.push(node);
+    } else {
+      continue;
+    }
+    stack = stack.slice(0, depth);
+    stack.push(node);
+  }
+  return documents;
+}
+
+function dependencyInventoryFromVerbose(text, moduleName = null) {
+  const artifacts = new Map();
+  const visit = (module, node, parentPath = []) => {
+    const key = `${node.groupId}:${node.artifactId}:${node.type}:${node.classifier}`;
+    const path = [...parentPath, `${node.groupId}:${node.artifactId}:${node.type}:${node.version}`];
+    const artifact = artifacts.get(key) ?? {
+      groupId: node.groupId,
+      artifactId: node.artifactId,
+      type: node.type,
+      classifier: node.classifier,
+      selectedVersions: new Set(),
+      observedVersions: new Set(),
+      paths: [],
+      moduleVersions: new Map(),
+    };
+    artifact.observedVersions.add(node.version);
+    if (!node.omitted) artifact.selectedVersions.add(node.version);
+    artifact.paths.push({
+      module,
+      version: node.version,
+      scope: node.scope,
+      direct: parentPath.length === 0,
+      omitted: node.omitted,
+      omittedReason: node.omittedReason,
+      path,
+    });
+    const moduleVersions = artifact.moduleVersions.get(module) ?? {
+      selectedVersions: new Set(),
+      observedVersions: new Set(),
+      conflict: false,
+    };
+    moduleVersions.observedVersions.add(node.version);
+    if (!node.omitted) moduleVersions.selectedVersions.add(node.version);
+    if (node.omitted && /conflict/i.test(node.omittedReason)) moduleVersions.conflict = true;
+    artifact.moduleVersions.set(module, moduleVersions);
+    node.children.forEach((child) => visit(module, child, path));
+    artifacts.set(key, artifact);
+  };
+
+  parseVerboseDependencyTree(text).forEach((document) => {
+    document.dependencies.forEach((node) => visit(moduleName ?? document.artifactId, node));
+  });
+
+  return [...artifacts.values()].map((artifact) => {
+    const selectedVersions = [...artifact.selectedVersions].sort();
+    const moduleVersions = [...artifact.moduleVersions.entries()].map(([module, values]) => ({
+      module,
+      selectedVersions: [...values.selectedVersions].sort(),
+      observedVersions: [...values.observedVersions].sort(),
+      conflict: values.conflict || values.selectedVersions.size > 1,
+    }));
+    return {
+      groupId: artifact.groupId,
+      artifactId: artifact.artifactId,
+      type: artifact.type,
+      classifier: artifact.classifier,
+      selectedVersion: selectedVersions.length === 1 ? selectedVersions[0] : null,
+      selectedVersions,
+      observedVersions: [...artifact.observedVersions].sort(),
+      versionSkewAcrossModules: selectedVersions.length > 1,
+      conflict: moduleVersions.some((item) => item.conflict),
+      moduleVersions,
+      paths: artifact.paths,
+    };
+  });
+}
+
 function mergeDependencies(dependencies) {
   const merged = new Map();
   for (const dependency of dependencies) {
@@ -335,6 +465,60 @@ function mergeDependencies(dependencies) {
   return [...merged.values()];
 }
 
+function mergeDependencyInventory(inventory) {
+  const merged = new Map();
+  for (const artifact of inventory) {
+    const key = `${artifact.groupId}:${artifact.artifactId}:${artifact.type}:${artifact.classifier}`;
+    const item = merged.get(key) ?? {
+      groupId: artifact.groupId,
+      artifactId: artifact.artifactId,
+      type: artifact.type,
+      classifier: artifact.classifier,
+      selectedVersions: new Set(),
+      observedVersions: new Set(),
+      paths: [],
+      moduleVersions: new Map(),
+    };
+    artifact.selectedVersions.forEach((version) => item.selectedVersions.add(version));
+    artifact.observedVersions.forEach((version) => item.observedVersions.add(version));
+    artifact.paths.forEach((path) => item.paths.push(path));
+    artifact.moduleVersions.forEach((moduleVersion) => {
+      const existing = item.moduleVersions.get(moduleVersion.module) ?? {
+        selectedVersions: new Set(),
+        observedVersions: new Set(),
+        conflict: false,
+      };
+      moduleVersion.selectedVersions.forEach((version) => existing.selectedVersions.add(version));
+      moduleVersion.observedVersions.forEach((version) => existing.observedVersions.add(version));
+      existing.conflict ||= moduleVersion.conflict;
+      item.moduleVersions.set(moduleVersion.module, existing);
+    });
+    merged.set(key, item);
+  }
+  return [...merged.values()].map((artifact) => {
+    const selectedVersions = [...artifact.selectedVersions].sort();
+    const moduleVersions = [...artifact.moduleVersions.entries()].map(([module, values]) => ({
+      module,
+      selectedVersions: [...values.selectedVersions].sort(),
+      observedVersions: [...values.observedVersions].sort(),
+      conflict: values.conflict || values.selectedVersions.size > 1,
+    }));
+    return {
+      groupId: artifact.groupId,
+      artifactId: artifact.artifactId,
+      type: artifact.type,
+      classifier: artifact.classifier,
+      selectedVersion: selectedVersions.length === 1 ? selectedVersions[0] : null,
+      selectedVersions,
+      observedVersions: [...artifact.observedVersions].sort(),
+      versionSkewAcrossModules: selectedVersions.length > 1,
+      conflict: moduleVersions.some((item) => item.conflict),
+      moduleVersions,
+      paths: artifact.paths,
+    };
+  });
+}
+
 async function findPomFiles(directory, relativeDirectory = "") {
   const result = [];
   const entries = await readdir(join(directory, relativeDirectory), { withFileTypes: true });
@@ -345,6 +529,97 @@ async function findPomFiles(directory, relativeDirectory = "") {
     else if (entry.isFile() && entry.name.toLowerCase() === "pom.xml") result.push(relativePath.replaceAll(sep, "/"));
   }
   return result;
+}
+
+function tagText(xml, tagName, fallback = "") {
+  const pattern = new RegExp(`<(?:[^:>]+:)?${tagName}(?:\\s[^>]*)?>([^<]*)</(?:[^:>]+:)?${tagName}>`, "i");
+  return xml.match(pattern)?.[1]?.trim() || fallback;
+}
+
+function xmlBlocks(xml, tagName) {
+  const pattern = new RegExp(`<(?:[^:>]+:)?${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[^:>]+:)?${tagName}>`, "gi");
+  return [...xml.matchAll(pattern)].map((match) => match[1]);
+}
+
+function parsePomInventory(pomXml, pomPath) {
+  const withoutComments = pomXml.replace(/<!--[\s\S]*?-->/g, "");
+  const parentBlock = xmlBlocks(withoutComments, "parent")[0] ?? "";
+  const projectXml = withoutComments.replace(
+    /<(?:[^:>]+:)?parent(?:\s[^>]*)?>[\s\S]*?<\/(?:[^:>]+:)?parent>/i,
+    "",
+  );
+  const propertiesBlock = xmlBlocks(withoutComments, "properties")[0] ?? "";
+  const properties = {};
+  for (const match of propertiesBlock.matchAll(/<(?:[^:>]+:)?([^ >]+)(?:\s[^>]*)?>([^<]*)<\/(?:[^:>]+:)?\1>/g)) {
+    properties[match[1]] = match[2].trim();
+  }
+  const resolve = (value = "") => value.replace(/\$\{([^}]+)\}/g, (_, name) => properties[name] ?? `\${${name}}`);
+  const dependencyBlocks = (xml) => {
+    const blocks = [];
+    for (const match of xml.matchAll(/<(?:[^:>]+:)?dependency(?:\s[^>]*)?>([\s\S]*?)<\/(?:[^:>]+:)?dependency>/gi)) {
+      blocks.push(match[1]);
+    }
+    return blocks;
+  };
+  const dependencyList = (block) => dependencyBlocks(block).map((dependency) => {
+    const exclusions = xmlBlocks(dependency, "exclusion").map((exclusion) => ({
+      groupId: resolve(tagText(exclusion, "groupId")),
+      artifactId: resolve(tagText(exclusion, "artifactId")),
+    }));
+    return {
+      groupId: resolve(tagText(dependency, "groupId")),
+      artifactId: resolve(tagText(dependency, "artifactId")),
+      version: resolve(tagText(dependency, "version")),
+      scope: resolve(tagText(dependency, "scope", "compile")),
+      type: resolve(tagText(dependency, "type", "jar")),
+      optional: tagText(dependency, "optional", "false").toLowerCase() === "true",
+      exclusions,
+    };
+  });
+  const managementBlock = xmlBlocks(withoutComments, "dependencyManagement")[0] ?? "";
+  const projectDependencies = withoutComments.replace(/<(?:[^:>]+:)?dependencyManagement[\s\S]*?<\/(?:[^:>]+:)?dependencyManagement>/gi, "");
+  const projectDependenciesBlock = xmlBlocks(projectDependencies, "dependencies")[0] ?? "";
+  const profiles = xmlBlocks(withoutComments, "profile").map((profile) => ({
+    id: tagText(profile, "id"),
+    activeByDefault: tagText(profile, "activeByDefault", "false").toLowerCase() === "true",
+  }));
+  const modules = xmlBlocks(withoutComments, "modules").flatMap((block) =>
+    [...block.matchAll(/<(?:[^:>]+:)?module(?:\s[^>]*)?>([^<]+)<\/(?:[^:>]+:)?module>/gi)]
+      .map((match) => match[1].trim()));
+  const javaVersions = {};
+  for (const name of ["java.version", "maven.compiler.source", "maven.compiler.target"]) {
+    if (properties[name]) javaVersions[name] = resolve(properties[name]);
+  }
+  return {
+    pom: pomPath,
+    artifactId: resolve(tagText(projectXml, "artifactId")),
+    groupId: resolve(tagText(projectXml, "groupId") || tagText(parentBlock, "groupId")),
+    version: resolve(tagText(projectXml, "version") || tagText(parentBlock, "version")),
+    packaging: tagText(projectXml, "packaging", "jar"),
+    parent: {
+      groupId: resolve(tagText(parentBlock, "groupId")),
+      artifactId: resolve(tagText(parentBlock, "artifactId")),
+      version: resolve(tagText(parentBlock, "version")),
+    },
+    modules,
+    profiles,
+    javaVersions,
+    properties,
+    dependencies: dependencyList(projectDependenciesBlock),
+    managedDependencies: dependencyList(managementBlock),
+  };
+}
+
+async function buildPomInventory(checkoutDir, pomPaths) {
+  const modules = [];
+  for (const pomPath of pomPaths) {
+    const content = await readFile(resolve(checkoutDir, pomPath), "utf8");
+    modules.push(parsePomInventory(content, pomPath));
+  }
+  return {
+    moduleCount: modules.length,
+    modules,
+  };
 }
 
 function dependenciesFromText(text) {
@@ -608,6 +883,7 @@ async function resolvePomDependencies(pomFile, pomPath, workDir, checkoutDir, in
   const treeFile = join(workDir, `dependency-tree-${index}.json`);
   const mavenArgs = [
     "-B", "-ntp", "-Dstyle.color=never", "-f", pomFile,
+    "-Dverbose",
     "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree",
     "-DoutputType=json", `-DoutputFile=${treeFile}`,
   ];
@@ -653,7 +929,150 @@ async function resolvePomDependencies(pomFile, pomPath, workDir, checkoutDir, in
   return {
     dependencies,
     relocations: relocationsFromMavenOutput(mavenOutput),
+    dependencyInventory: dependencyInventoryFromVerbose(mavenOutput, pomPath),
   };
+}
+
+function parseCoordinate(input) {
+  const parts = String(input ?? "").trim().split(":");
+  if (parts.length < 2 || parts.length > 3 || parts.some((part) => !part)) {
+    throw new Error("Use a Maven coordinate in groupId:artifactId or groupId:artifactId:version form.");
+  }
+  return { groupId: parts[0], artifactId: parts[1], version: parts[2] ?? null };
+}
+
+function parseSuccessorMappings(text) {
+  const mappings = [];
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("!")) continue;
+    const separator = trimmed.indexOf("=");
+    if (separator < 1) continue;
+    const source = parseCoordinate(trimmed.slice(0, separator));
+    const target = parseCoordinate(trimmed.slice(separator + 1));
+    mappings.push({
+      source: { groupId: source.groupId, artifactId: source.artifactId },
+      target: { groupId: target.groupId, artifactId: target.artifactId },
+      sourceVersion: source.version,
+      targetVersion: target.version,
+      configured: true,
+    });
+  }
+  return mappings;
+}
+
+async function analyzeCoordinate(input, successorMappings = []) {
+  const coordinate = parseCoordinate(input);
+  const version = coordinate.version ?? await latestStableVersion({
+    groupId: coordinate.groupId,
+    artifactId: coordinate.artifactId,
+  });
+  if (!version) {
+    throw new Error(`No stable Maven version could be resolved for ${coordinate.groupId}:${coordinate.artifactId}.`);
+  }
+  const dependency = {
+    groupId: coordinate.groupId,
+    artifactId: coordinate.artifactId,
+    version,
+    type: "jar",
+    classifier: null,
+    scope: "compile",
+    scopes: ["compile"],
+    depth: 1,
+    kind: "Direct",
+    paths: [`${coordinate.groupId}:${coordinate.artifactId}:${version}`],
+    versionStatus: isStableVersion(version) ? "Stable" : "Pre-release",
+    vulnerabilities: [],
+    relocation: null,
+    affectedModules: [],
+  };
+  const vulnerabilityMap = await getVulnerabilityResults([dependency]);
+  await enrichVulnerabilityDetails(vulnerabilityMap);
+  const findings = [];
+  for (const vulnerability of vulnerabilityMap.get(`${dependency.groupId}:${dependency.artifactId}:${dependency.version}`) ?? []) {
+    const fixed = fixedVersions(vulnerability, dependency);
+    const finding = {
+      id: vulnerability.id,
+      aliases: vulnerability.aliases ?? [],
+      summary: vulnerability.summary || vulnerability.details?.slice(0, 500) || "No summary provided by OSV.",
+      modified: vulnerability.modified ?? null,
+      references: (vulnerability.references ?? []).slice(0, 4).map(({ url }) => url),
+      severity: severityOf(vulnerability),
+      fixedVersions: fixed,
+    };
+    dependency.vulnerabilities.push({
+      id: finding.id,
+      severity: finding.severity.label,
+      aliases: finding.aliases,
+    });
+    findings.push({ ...finding, dependency });
+  }
+  const metadataWarnings = [];
+  try {
+    const lifecycleData = await enrichDependencies([dependency]);
+    Object.assign(dependency, lifecycleData[0]);
+  } catch (error) {
+    metadataWarnings.push(`Release lifecycle enrichment failed: ${error.message}`);
+  }
+  const recommendations = await recommendationsFor([dependency], findings);
+  const report = {
+    project: `${coordinate.groupId}:${coordinate.artifactId}:${version}`,
+    affectedModules: [],
+    scanMode: "coordinate",
+    scannedModuleCount: 0,
+    failedModuleCount: 0,
+    trigger: "on-demand",
+    analyzedAt: new Date().toISOString(),
+    dependencyCount: 1,
+    directDependencyCount: 1,
+    transitiveDependencyCount: 0,
+    stableDependencyCount: isStableVersion(version) ? 1 : 0,
+    preReleaseDependencyCount: isStableVersion(version) ? 0 : 1,
+    vulnerableDependencyCount: findings.length ? 1 : 0,
+    metadataWarnings,
+    relocations: [],
+    dependencies: [dependency],
+    findings,
+    recommendations,
+    configuredSuccessors: successorMappings,
+  };
+  report.migrationPlan = buildMigrationPlan(report);
+  return report;
+}
+
+async function analyzeCoordinates(inputs, successorMappings = []) {
+  const reports = [];
+  for (const input of inputs) {
+    reports.push(await analyzeCoordinate(input, successorMappings));
+  }
+  if (reports.length === 1) return reports[0];
+  const dependencies = reports.flatMap((report) => report.dependencies);
+  const findings = reports.flatMap((report) => report.findings);
+  const recommendations = reports.flatMap((report) => report.recommendations);
+  const report = {
+    project: inputs.join(", "),
+    affectedModules: [],
+    scanMode: "coordinate",
+    scannedModuleCount: 0,
+    failedModuleCount: 0,
+    trigger: "on-demand",
+    analyzedAt: new Date().toISOString(),
+    dependencyCount: dependencies.length,
+    directDependencyCount: dependencies.length,
+    transitiveDependencyCount: 0,
+    stableDependencyCount: dependencies.filter(({ versionStatus }) => versionStatus === "Stable").length,
+    preReleaseDependencyCount: dependencies.filter(({ versionStatus }) => versionStatus !== "Stable").length,
+    vulnerableDependencyCount: new Set(findings.map(({ dependency }) =>
+      `${dependency.groupId}:${dependency.artifactId}:${dependency.version}`)).size,
+    metadataWarnings: reports.flatMap((item) => item.metadataWarnings),
+    relocations: [],
+    dependencies,
+    findings,
+    recommendations,
+    configuredSuccessors: successorMappings,
+  };
+  report.migrationPlan = buildMigrationPlan(report);
+  return report;
 }
 
 async function analyzeProject(inputUrl, trigger = "on-demand") {
@@ -667,6 +1086,7 @@ async function analyzeProject(inputUrl, trigger = "on-demand") {
       branch = "HEAD";
     }
   }
+
   const workDir = await mkdtemp(join(tmpdir(), "evolvo-maven-"));
   const checkoutDir = join(workDir, "source");
   try {
@@ -682,7 +1102,9 @@ async function analyzeProject(inputUrl, trigger = "on-demand") {
       throw new Error(`The repository contains ${pomPaths.length} POM files. The safety limit is 60 modules per scan.`);
     }
 
+    const pomInventory = await buildPomInventory(checkoutDir, pomPaths);
     const dependenciesByModule = [];
+    const dependencyInventoryByModule = [];
     const relocationMap = new Map();
     const moduleErrors = [];
     for (let index = 0; index < pomPaths.length; index += 1) {
@@ -699,6 +1121,7 @@ async function analyzeProject(inputUrl, trigger = "on-demand") {
       try {
         const resolved = await resolvePomDependencies(pomFile, pomPath, workDir, checkoutDir, index);
         dependenciesByModule.push(...resolved.dependencies);
+        dependencyInventoryByModule.push(...resolved.dependencyInventory);
         resolved.relocations.forEach((relocation) => relocationMap.set(relocation.from, relocation));
       } catch (error) {
         if (parsed.kind === "pom") throw error;
@@ -709,6 +1132,7 @@ async function analyzeProject(inputUrl, trigger = "on-demand") {
       throw new Error(`Maven could not resolve any repository modules. ${moduleErrors.slice(-3).join(" ")}`);
     }
     const dependencies = mergeDependencies(dependenciesByModule);
+    const dependencyInventory = mergeDependencyInventory(dependencyInventoryByModule);
     const relocationInfo = [...relocationMap.values()];
 
     const vulnerabilityMap = await getVulnerabilityResults(dependencies);
@@ -764,6 +1188,8 @@ async function analyzeProject(inputUrl, trigger = "on-demand") {
         ? `${owner}/${repository}/${parsed.pomPath}`
         : `${owner}/${repository}`,
       affectedModules: pomPaths,
+      moduleInventory: pomInventory,
+      dependencyInventory,
       scanMode: parsed.kind === "pom" ? "single-pom" : "repository",
       scannedModuleCount: pomPaths.length - moduleErrors.length,
       failedModuleCount: moduleErrors.length,
@@ -867,14 +1293,19 @@ const server = createServer(async (request, response) => {
     }
     try {
       const body = await readJsonBody(request);
+      if (typeof body.coordinate === "string" && body.coordinate.trim()) {
+        const report = await analyzeCoordinates([body.coordinate.trim()]);
+        report.reportId = storeAnalysisContext(report);
+        return sendJson(response, 200, report);
+      }
       if (typeof body.pomUrl !== "string" || !body.pomUrl.trim()) {
-        return sendJson(response, 400, { error: "Provide a GitHub POM URL." });
+        return sendJson(response, 400, { error: "Provide a GitHub repository/POM URL or Maven coordinate." });
       }
       const report = await analyzeProject(body.pomUrl.trim());
       report.reportId = storeAnalysisContext(report);
       return sendJson(response, 200, report);
     } catch (error) {
-      const status = /valid public GitHub|valid public HTTPS GitHub|GitHub file link|must point|branch or POM path|Request body|Provide a GitHub/.test(error.message) ? 400 : 502;
+      const status = /valid public GitHub|valid public HTTPS GitHub|GitHub file link|must point|branch or POM path|Request body|Provide a GitHub|Maven coordinate/.test(error.message) ? 400 : 502;
       return sendJson(response, status, { error: error.message || "Analysis failed." });
     } finally {
       activeAnalyses.delete(slot);
@@ -929,11 +1360,18 @@ export {
   attachRelocations,
   compareVersions,
   dependenciesFromTree,
+  dependencyInventoryFromVerbose,
   fixedVersions,
   isStableVersion,
   analyzeProject,
   parseGitHubPomUrl,
   parseGitHubUrl,
+  parseCoordinate,
+  parsePomInventory,
+  parseVerboseDependencyTree,
+  parseSuccessorMappings,
+  analyzeCoordinate,
+  analyzeCoordinates,
   relocationsFromMavenOutput,
   severityOf,
 };

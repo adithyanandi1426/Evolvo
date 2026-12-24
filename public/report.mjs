@@ -53,6 +53,8 @@ function buildDetailedReport(report) {
       scannedModuleCount: plan.scanSummary?.scannedModuleCount ?? report.scannedModuleCount ?? 1,
       failedModuleCount: plan.scanSummary?.failedModuleCount ?? report.failedModuleCount ?? 0,
     },
+    moduleInventory: report.moduleInventory ?? { moduleCount: 0, modules: [] },
+    dependencyInventory: report.dependencyInventory ?? [],
     methodology: [
       "Maven resolves the effective dependency graph, including direct and transitive dependencies.",
       "Resolved Maven coordinates are queried against OSV advisory data.",
@@ -137,6 +139,8 @@ function detailedReportMarkdown(report) {
   const summary = reportData.executiveSummary;
   const findings = reportData.cveFindings;
   const targets = reportData.verifiedUpgradeTargets;
+  const moduleInventory = reportData.moduleInventory?.modules ?? [];
+  const dependencyInventory = reportData.dependencyInventory ?? [];
   const lines = [
     "# Evolvo Dependency Risk and Migration Report",
     "",
@@ -161,17 +165,37 @@ function detailedReportMarkdown(report) {
     `- Failed modules: ${reportData.scope.failedModuleCount}`,
     `- Affected modules: ${reportData.scope.affectedModules.join(", ") || "None"}`,
     "",
-    "## CVE Findings",
+    "## Maven Module Inventory",
     "",
   ];
+  if (!moduleInventory.length) {
+    lines.push("No POM module inventory was returned.");
+  } else {
+    moduleInventory.forEach((module) => {
+      lines.push(`- ${module.pom}: ${module.groupId}:${module.artifactId}:${module.version}; Java ${Object.values(module.javaVersions ?? {}).join(", ") || "not declared"}; profiles ${module.profiles?.map(({ id }) => id).join(", ") || "none"}`);
+    });
+  }
+  lines.push("", "## Consolidated Dependency Inventory", "");
+  if (!dependencyInventory.length) {
+    lines.push("No consolidated dependency inventory was returned.");
+  } else {
+    dependencyInventory.forEach((artifact) => {
+      lines.push(`- ${artifact.groupId}:${artifact.artifactId}: selected ${artifact.selectedVersions.join(", ") || "none"}; observed ${artifact.observedVersions.join(", ") || "none"}; ${artifact.conflict ? "conflict" : "no conflict"}${artifact.versionSkewAcrossModules ? "; version skew" : ""}`);
+    });
+  }
+  lines.push(
+    "",
+    "## CVE Findings",
+    "",
+  );
 
   if (!findings.length) {
     lines.push("No matching OSV CVE record was returned during this scan.");
   } else {
-    lines.push("| Severity | CVE | Dependency | Target | Modules | Evidence |");
-    lines.push("|---|---|---|---|---|---|");
+    lines.push("| Severity | CVE | Dependency | Target | Modules | Dependency paths | Evidence |");
+    lines.push("|---|---|---|---|---|---|---|");
     findings.forEach((finding) => {
-      lines.push(`| ${finding.severity} | ${finding.cve} | ${finding.dependency} | ${finding.targetVersion ?? "Manual review"} | ${finding.affectedModules.join(", ") || "Not recorded"} | ${finding.advisoryReferences.join(", ") || "Not recorded"} |`);
+      lines.push(`| ${finding.severity} | ${finding.cve} | ${finding.dependency} | ${finding.targetVersion ?? "Manual review"} | ${finding.affectedModules.join(", ") || "Not recorded"} | ${finding.dependencyPaths.join("<br>") || "Not recorded"} | ${finding.advisoryReferences.join(", ") || "Not recorded"} |`);
     });
   }
 
@@ -209,14 +233,22 @@ function detailedReportHtml(report) {
   const summary = reportData.executiveSummary;
   const findings = reportData.cveFindings;
   const targets = reportData.verifiedUpgradeTargets;
+  const moduleInventory = reportData.moduleInventory?.modules ?? [];
+  const dependencyInventory = reportData.dependencyInventory ?? [];
   const findingRows = findings.length
-    ? findings.map((finding) => `<tr><td>${escapeHtml(finding.severity)}</td><td>${escapeHtml(finding.cve)}</td><td><code>${escapeHtml(finding.dependency)}</code></td><td>${escapeHtml(finding.targetVersion ?? "Manual review")}</td><td>${escapeHtml(finding.affectedModules.join(", "))}</td><td>${finding.advisoryReferences.map((url) => `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">Advisory source</a>`).join("<br>") || "Not recorded"}</td></tr>`).join("")
-    : `<tr><td colspan="5">No matching OSV CVE record was returned during this scan.</td></tr>`;
+    ? findings.map((finding) => `<tr><td>${escapeHtml(finding.severity)}</td><td>${escapeHtml(finding.cve)}</td><td><code>${escapeHtml(finding.dependency)}</code></td><td>${escapeHtml(finding.targetVersion ?? "Manual review")}</td><td>${escapeHtml(finding.affectedModules.join(", "))}</td><td>${finding.dependencyPaths.map(escapeHtml).join("<br>") || "Not recorded"}</td><td>${finding.advisoryReferences.map((url) => `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">Advisory source</a>`).join("<br>") || "Not recorded"}</td></tr>`).join("")
+    : `<tr><td colspan="7">No matching OSV CVE record was returned during this scan.</td></tr>`;
   const targetRows = targets.length
-    ? targets.map((target) => `<tr><td><code>${escapeHtml(target.coordinate)}</code></td><td>${escapeHtml(target.oldVersion)}</td><td>${escapeHtml(target.newVersion)}</td><td>${escapeHtml(target.risk)}</td><td>${target.requiresHumanApproval ? "Required" : "Not required"}</td></tr>`).join("")
-    : `<tr><td colspan="5">No verified upgrade target was produced.</td></tr>`;
+    ? targets.map((target) => `<tr><td><code>${escapeHtml(target.coordinate)}</code></td><td>${escapeHtml(target.oldVersion)}</td><td>${escapeHtml(target.newVersion)}</td><td>${escapeHtml(target.risk)}</td><td>${escapeHtml(target.affectedModules.join(", "))}</td><td>${target.dependencyPaths.map(escapeHtml).join("<br>") || "Not recorded"}</td><td>${target.requiresHumanApproval ? "Required" : "Not required"}</td></tr>`).join("")
+    : `<tr><td colspan="7">No verified upgrade target was produced.</td></tr>`;
   const workflowRows = Object.entries(reportData.workflowStages)
     .map(([name, status]) => `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(status)}</td></tr>`).join("");
+  const moduleRows = moduleInventory.length
+    ? moduleInventory.map((module) => `<tr><td><code>${escapeHtml(module.pom)}</code></td><td>${escapeHtml(module.groupId)}:${escapeHtml(module.artifactId)}:${escapeHtml(module.version)}</td><td>${escapeHtml(Object.values(module.javaVersions ?? {}).join(", ") || "Not declared")}</td><td>${escapeHtml(module.profiles?.map(({ id }) => id).join(", ") || "None")}</td></tr>`).join("")
+    : `<tr><td colspan="4">No POM module inventory was returned.</td></tr>`;
+  const dependencyRows = dependencyInventory.length
+    ? dependencyInventory.map((artifact) => `<tr><td><code>${escapeHtml(artifact.groupId)}:${escapeHtml(artifact.artifactId)}</code></td><td>${escapeHtml(artifact.selectedVersions.join(", "))}</td><td>${escapeHtml(artifact.observedVersions.join(", "))}</td><td>${artifact.conflict ? "Conflict" : "No conflict"}${artifact.versionSkewAcrossModules ? " · version skew" : ""}</td></tr>`).join("")
+    : `<tr><td colspan="4">No consolidated dependency inventory was returned.</td></tr>`;
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evolvo Dependency Risk Report — ${escapeHtml(reportData.project)}</title><style>
     body{margin:0;background:#f4f6f2;color:#172019;font:14px/1.55 Arial,sans-serif}.toolbar{position:sticky;top:0;padding:12px 24px;background:#172019;color:white;text-align:right}.toolbar button{padding:8px 13px;border:0;border-radius:5px;background:#c4f46b;color:#172019;font-weight:700;cursor:pointer}.report{max-width:980px;margin:auto;padding:42px 24px}.kicker{color:#537a25;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{margin:8px 0 5px;font-size:34px}h2{margin:32px 0 12px;font-size:21px;border-bottom:1px solid #ccd5cb;padding-bottom:7px}.project{color:#586259}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}.summary div{padding:14px;border:1px solid #ccd5cb;border-radius:7px;background:white}.summary strong,.summary span{display:block}.summary strong{font-size:24px}.summary span{color:#586259;font-size:11px}.status{padding:14px;border-left:4px solid #537a25;background:#e9f1df}.status strong{font-size:18px}table{width:100%;border-collapse:collapse;background:white}th,td{padding:9px;border:1px solid #d9dfd8;text-align:left;vertical-align:top;font-size:12px}th{background:#e8ece7}code{font-family:monospace;overflow-wrap:anywhere}.list{padding-left:18px}.warning{padding:12px;border-left:4px solid #c17b20;background:#fff2d8}.footer{margin-top:40px;padding-top:16px;border-top:1px solid #ccd5cb;color:#586259;font-size:11px}@media print{.toolbar{display:none}.report{padding:0}.summary{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid}body{background:white}}
@@ -225,8 +257,10 @@ function detailedReportHtml(report) {
     <div class="summary"><div><strong>${escapeHtml(summary.totalDependencies)}</strong><span>Resolved dependencies</span></div><div><strong>${escapeHtml(summary.vulnerableDependencies)}</strong><span>Vulnerable dependencies</span></div><div><strong>${escapeHtml(summary.uniqueCves)}</strong><span>Unique CVEs</span></div><div><strong>${escapeHtml(summary.verifiedUpgradeTargets)}</strong><span>Verified targets</span></div></div>
     <div class="status"><strong>${escapeHtml(summary.status)}</strong><div>Overall risk: ${escapeHtml(summary.overallRisk)} · Human approval: ${summary.humanApprovalRequired ? "Required" : "Not required"}</div></div>
     <h2>Scope</h2><p>Scan mode: <strong>${escapeHtml(reportData.scope.scanMode)}</strong>. Scanned modules: <strong>${escapeHtml(reportData.scope.scannedModuleCount)}</strong>; failed modules: <strong>${escapeHtml(reportData.scope.failedModuleCount)}</strong>.</p><p>Affected modules: ${escapeHtml(reportData.scope.affectedModules.join(", ") || "None")}</p>
-    <h2>CVE findings</h2><table><thead><tr><th>Severity</th><th>CVE</th><th>Dependency</th><th>Target</th><th>Modules</th><th>Evidence</th></tr></thead><tbody>${findingRows}</tbody></table>
-    <h2>Verified upgrade targets</h2><table><thead><tr><th>Coordinate</th><th>Current</th><th>Target</th><th>Risk</th><th>Human approval</th></tr></thead><tbody>${targetRows}</tbody></table>
+    <h2>Maven module inventory</h2><table><thead><tr><th>POM</th><th>Coordinates</th><th>Java settings</th><th>Profiles</th></tr></thead><tbody>${moduleRows}</tbody></table>
+    <h2>Consolidated dependency inventory</h2><table><thead><tr><th>Artifact</th><th>Selected</th><th>Observed</th><th>Status</th></tr></thead><tbody>${dependencyRows}</tbody></table>
+    <h2>CVE findings</h2><table><thead><tr><th>Severity</th><th>CVE</th><th>Dependency</th><th>Target</th><th>Modules</th><th>Dependency paths</th><th>Evidence</th></tr></thead><tbody>${findingRows}</tbody></table>
+    <h2>Verified upgrade targets</h2><table><thead><tr><th>Coordinate</th><th>Current</th><th>Target</th><th>Risk</th><th>Modules</th><th>Dependency paths</th><th>Human approval</th></tr></thead><tbody>${targetRows}</tbody></table>
     <h2>Workflow status</h2><table><thead><tr><th>Stage</th><th>Status</th></tr></thead><tbody>${workflowRows}</tbody></table>
     <h2>Methodology</h2><ul class="list">${reportData.methodology.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
     <h2>Evidence limitations</h2><div class="warning"><ul class="list">${reportData.evidenceLimitations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>

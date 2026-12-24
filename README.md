@@ -76,6 +76,34 @@ https://github.com/CloudSlang/cs-actions
 
 Set `PORT` to change the listening port. Set `MAVEN_CMD` if Maven is installed under a non-default executable name.
 
+## Maven analyzer features
+
+Evolvo now combines repository scanning with focused coordinate analysis:
+
+- Maven `-Dverbose` dependency trees preserve omitted conflict nodes and conflict reasons.
+- Consolidated inventory records selected and observed versions, paths, version skew, and conflicts.
+- Repository scans include POM module inventory for coordinates, parent relationships, properties, Java settings, profiles, declared dependencies, dependency management, and exclusions.
+- Direct Maven coordinates can be analyzed without a repository URL:
+
+```sh
+npm run migration -- --coordinate "org.apache.logging.log4j:log4j-core:2.14.1" --out direct-plan.json
+```
+
+- Multiple coordinates can be supplied by repeating `--coordinate`.
+- Configured successor mappings can be supplied with `--successors`:
+
+```properties
+com.example:old-artifact=org.example:new-artifact
+```
+
+```sh
+npm run migration -- --coordinate "com.example:old-artifact:1.2.3" --successors successors.properties
+```
+
+Configured mappings are labeled as configured; they are not treated as formal Maven POM relocations.
+
+The web UI exposes the same direct-coordinate path and displays Maven module inventory plus consolidated conflict/version-skew evidence.
+
 ## Install as a container
 
 For a production-like public deployment, use Docker Compose:
